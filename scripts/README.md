@@ -32,6 +32,22 @@ example `-- --save-game-records runs/continuation/records --reanalyse`. Review
 saved records offline with `python -m sttt.ai reanalyse`. See the
 [training guide](../docs/training.md#game-records-and-loss-review-opt-in).
 
+### Long runs: benchmarks and retention
+
+```bash
+scripts/train.sh --checkpoint runs/pretrain/latest.pt --output runs/main \
+  --iterations 3000 --lr-horizon 3000 --workers 10 \
+  --eval-every 1000 --eval-opponent-depth 10 --eval-opponent-nodes 50000000 \
+  --pin-every 1000
+```
+
+Benchmarks every 1000 iterations against AlphaBeta depth 10, with each
+benchmarked snapshot pinned. Between them only the 10 most recent snapshots and
+`latest.pt` are kept, so a run's disk use stays flat. Generated bootstrap
+datasets (`data/`) are disposable once the pretrained checkpoint they produced
+is verified; the checkpoint, `metrics.jsonl`, `train.log` and `evaluations/` are
+not.
+
 ## Evaluate
 
 ```bash

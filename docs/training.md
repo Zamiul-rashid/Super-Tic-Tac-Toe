@@ -87,6 +87,22 @@ Training records learner targets in opponent games and both sides in self-play,
 so game quotas are not replay-position quotas. `best.pt` is manually selected;
 periodic AlphaBeta evaluation does not promote it automatically.
 
+## Snapshots, milestones and benchmarks
+
+`model-NNNN.pt` snapshots are written every `--save-every` iterations and pruned
+by `--keep-checkpoint-window` (drop anything older than N iterations) and
+`--keep-checkpoints` (keep at most the N most recent). `best.pt` and `latest.pt`
+are never pruned.
+
+| Flag | Default | Effect |
+| --- | --- | --- |
+| `--eval-every N` | 300 in `train.sh` | Every N iterations, saves a snapshot and plays it against AlphaBeta; results land in `OUTPUT/evaluations/`. Runs inline, so training pauses for its duration. |
+| `--eval-opponent-depth D`, `--eval-opponent-nodes N` | 4, 50000 | The AlphaBeta used by those benchmarks. Depth 10 with 50000000 nodes is the strength used in the published sweeps. |
+| `--pin-every N` | 0 (none) | Never prune snapshots at multiples of N. Pin the same N as `--eval-every` so every benchmarked network is kept: they are the audit trail for the numbers and cost about 6 MB each. |
+
+Everything else a run produces is disposable once a later checkpoint supersedes
+it; see the retention notes in `scripts/README.md`.
+
 ## Game records and loss review (on by default)
 
 Both are off by default; a run without these flags trains exactly as before.

@@ -160,6 +160,24 @@ class Tests(unittest.TestCase):
             kept = sorted(int(f.stem.split("-")[1]) for f in out.glob("model-*.pt"))
             self.assertEqual(kept, list(range(1550, 2001, 50)))
 
+    def test_pinned_milestones_survive_both_caps(self):
+        """Benchmarked snapshots are the audit trail for their numbers."""
+        import tempfile
+        from pathlib import Path
+        from sttt.ai import prune_snapshots
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = Path(tmpdir)
+            for it in range(50, 3001, 50):
+                (out / f"model-{it:04d}.pt").touch()
+            prune_snapshots(out, 3000, window=500, keep=10, pin_every=1000)
+            kept = sorted(int(f.stem.split("-")[1]) for f in out.glob("model-*.pt"))
+            self.assertEqual([k for k in kept if k % 1000 == 0], [1000, 2000, 3000])
+            # unpinned snapshots are still pruned as before: 10 most recent only
+            self.assertEqual([k for k in kept if k % 1000], list(range(2550, 3000, 50)))
+            # default pins nothing
+            prune_snapshots(out, 3000, window=500, keep=10)
+            self.assertNotIn(1000, [int(f.stem.split("-")[1]) for f in out.glob("model-*.pt")])
+
     def test_pruning_ignores_unparsable_names_and_disabled_caps(self):
         import tempfile
         from pathlib import Path
