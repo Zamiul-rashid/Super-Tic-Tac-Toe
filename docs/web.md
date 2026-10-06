@@ -23,7 +23,7 @@ docker compose -f docker/docker-compose.yml up --build
 | Python | 3.13-slim |
 | Inference | ONNX Runtime 1.30, CPU execution provider |
 | Search | the native C++ engine, built in-image |
-| Network | `models/model-6000.onnx`, 6.2 MB, converted from the championship checkpoint |
+| Network | `models/scratch-6000.onnx`, 6.2 MB, converted from the from-scratch run's iteration-6000 checkpoint, first in the 13-entrant championship of [the report](report/README.md) |
 | PyTorch | **absent** |
 
 PyTorch is not installed. `site-packages/torch` measures 1.2 GB in the
@@ -76,7 +76,7 @@ reported because it is mixed and should not be oversold.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `STTT_WEB_MODEL` | `/app/models/model-6000.onnx` | Path to the `.onnx`. Not a `.pt`. |
+| `STTT_WEB_MODEL` | `/app/models/scratch-6000.onnx` | Path to the `.onnx`. Not a `.pt`. |
 | `STTT_WEB_THREADS` | `4` | ONNX Runtime `intra_op_num_threads`. |
 | `STTT_WEB_MAX_SESSIONS` | `8` | Concurrent games. |
 | `STTT_WEB_SESSION_TTL` | `1800` | Idle game expiry, seconds. |
@@ -133,9 +133,11 @@ docker run -p 8000:8000 \
 
 `export_onnx.py` refuses to write anything if the exported network disagrees with
 the checkpoint, and records the source SHA-256, opset and measured parity deltas
-in a `.onnx.json` sidecar next to the model. For `models/model-6000.onnx` those
-deltas are ≤ 1.26e-05 on logits and ≤ 4.77e-06 on values, over 512 sampled
-positions at five batch sizes.
+in a `.onnx.json` sidecar next to the model. For `models/scratch-6000.onnx` those
+deltas are ≤ 1.86e-05 on logits and ≤ 2.79e-06 on values, over 512 sampled
+positions. `models/model-6000.onnx`, the historical lineage's iteration 6000
+that earlier images shipped, is kept beside it; mount it with `STTT_WEB_MODEL`
+to play that network.
 
 Requires `torch` and `onnxscript`, neither of which the runtime needs.
 

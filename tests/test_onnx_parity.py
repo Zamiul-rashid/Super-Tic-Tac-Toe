@@ -14,7 +14,7 @@ from sttt.env import State
 from sttt.web.evaluator import OnnxEvaluator
 
 REPO = Path(__file__).resolve().parent.parent
-SHIPPED = REPO / "models" / "model-6000.onnx"
+SHIPPED = REPO / "models" / "scratch-6000.onnx"
 
 try:
     import torch  # noqa: F401
@@ -103,7 +103,7 @@ class ExportParityTests(unittest.TestCase):
             self.assertTrue(np.all(policy[sorted(legal)] > 0.0))
 
 
-@unittest.skipUnless(SHIPPED.exists(), "models/model-6000.onnx not present")
+@unittest.skipUnless(SHIPPED.exists(), f"{SHIPPED} not present")
 class ShippedModelTests(unittest.TestCase):
     """The committed artifact must match the checkpoint it claims to come from."""
 
@@ -117,7 +117,7 @@ class ShippedModelTests(unittest.TestCase):
             self.skipTest(f"source checkpoint not in this checkout: {source}")
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
         self.assertEqual(digest, self.sidecar["source_sha256"],
-                         "models/model-6000.onnx was exported from a different file "
+                         f"{SHIPPED.name} was exported from a different file "
                          "than its sidecar names; re-run scripts/export_onnx.py")
 
     @unittest.skipUnless(HAVE_EXPORT_DEPS, "needs torch")

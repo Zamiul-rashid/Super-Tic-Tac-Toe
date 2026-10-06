@@ -37,11 +37,11 @@ RUN pip install --no-cache-dir --no-compile -r requirements-web.txt
 
 COPY sttt/ ./sttt/
 COPY configs/web/ ./configs/web/
-COPY models/model-6000.onnx models/model-6000.onnx.json ./models/
+COPY models/scratch-6000.onnx models/scratch-6000.onnx.json ./models/
 COPY --from=native /app/cpp/sttt_cpp*.so ./cpp/
 COPY --from=web /app/sttt/web/static ./sttt/web/static
 
-ENV STTT_WEB_MODEL=/app/models/model-6000.onnx \
+ENV STTT_WEB_MODEL=/app/models/scratch-6000.onnx \
     STTT_WEB_THREADS=4 \
     STTT_WEB_MAX_SESSIONS=8 \
     STTT_WEB_SESSION_TTL=1800 \
