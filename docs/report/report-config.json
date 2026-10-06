@@ -1,4 +1,5 @@
 {
+  "archived_snapshot": "docs/report/evidence/snapshot.json",
   "cutoff_iteration": 4193,
   "population": "configs/population/baseline.json",
   "pretraining": "runs/unet-bootstrap-100k/pretrain_metrics.jsonl",
@@ -18,18 +19,88 @@
       "sweep": "runs/unet-pipeline-resume-20260916/championship-full-iter4193/budget_sweep"
     }
   ],
+  "runs": [
+    {
+      "label": "From-scratch run",
+      "key": "scratch",
+      "pretraining": "runs/scratch-pretrain/pretrain_metrics.jsonl",
+      "training": [
+        "runs/scratch-online/metrics.jsonl",
+        "runs/scratch-online-r2/metrics.jsonl"
+      ],
+      "logs": [
+        "runs/scratch-online/train.log",
+        "runs/scratch-online-r2/train.log"
+      ],
+      "dataset_summary": "docs/report/evidence/scratch-dataset-summary.json",
+      "inline_benchmarks": [
+        "docs/report/evidence/scratch-iter1000-inline-benchmark.json"
+      ]
+    }
+  ],
   "championships": [
     {
-      "label": "Iteration 4530 (new)",
+      "label": "Iteration 4530",
       "key": "iter4530",
       "championship": "docs/report/evidence/iter4530-championship"
+    },
+    {
+      "label": "Historical iteration 6000",
+      "key": "iter6000",
+      "championship": "docs/report/evidence/iter6000-championship",
+      "labels": {
+        "ckpt-iter6000-e943b3ba-s512": "Historical 6000 (512)"
+      }
+    },
+    {
+      "label": "From-scratch iteration 6000",
+      "key": "scratch-6000",
+      "championship": "docs/report/evidence/scratch-r2-iter6000-championship",
+      "labels": {
+        "ckpt-iter6000-fb4c810e-s512": "Scratch 6000 (512)",
+        "ckpt-iter6000": "Historical 6000 (512)",
+        "ckpt-iter1000": "Scratch 1000 (512)",
+        "ckpt-iter2000": "Scratch 2000 (512)",
+        "ckpt-iter3000": "Scratch 3000 (512)",
+        "ckpt-iter4000": "Scratch 4000 (512)",
+        "ckpt-iter5000": "Scratch 5000 (512)"
+      }
     }
   ],
   "spot_checks": [
     {
-      "label": "Iteration 4530 vs uttt.ai-128, 2000 simulations (new)",
+      "label": "Iteration 4530 vs uttt.ai-128, 2000 simulations",
       "key": "iter4530-s2000-utttai128",
       "championship": "docs/report/evidence/iter4530-s2000-utttai128"
     }
-  ]
+  ],
+  "sweeps": [
+    {
+      "label": "Historical iteration 6000",
+      "key": "iter6000",
+      "sweep": "docs/report/evidence/iter6000-d10-sweep"
+    },
+    {
+      "label": "From-scratch iteration 6000",
+      "key": "scratch-6000",
+      "sweep": "docs/report/evidence/scratch-r2-iter6000-d10-sweep"
+    }
+  ],
+  "progression": {
+    "championship": "scratch-6000",
+    "label": "From-scratch run snapshots",
+    "points": {
+      "ckpt-iter1000": 1000,
+      "ckpt-iter2000": 2000,
+      "ckpt-iter3000": 3000,
+      "ckpt-iter4000": 4000,
+      "ckpt-iter5000": 5000,
+      "ckpt-iter6000-fb4c810e-s512": 6000
+    },
+    "references": {
+      "utttai-128": "uttt.ai, 128 simulations",
+      "ckpt-iter6000": "Historical 6000",
+      "cpp-alphabeta-d6": "AlphaBeta d6"
+    }
+  }
 }

@@ -1,0 +1,21 @@
+game_id,pair_id,opening_plies,opening_moves,player_x,player_o,winner,moves
+0,0,2,77 49,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,1,43
+1,0,2,77 49,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,-1,36
+2,1,2,68 47,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,1,57
+3,1,2,68 47,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,1,53
+4,2,2,43 63,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,-1,48
+5,2,2,43 63,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,-1,46
+6,3,2,18 8,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,1,43
+7,3,2,18 8,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,0,55
+8,4,2,77 51,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,-1,48
+9,4,2,77 51,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,0,47
+10,5,2,34 68,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,1,43
+11,5,2,34 68,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,-1,46
+12,6,2,80 74,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,0,53
+13,6,2,80 74,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,-1,40
+14,7,2,79 67,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,1,45
+15,7,2,79 67,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,0,44
+16,8,2,28 10,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,1,41
+17,8,2,28 10,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,0,61
+18,9,2,22 37,ckpt-iter6000-e943b3ba-s512,cpp-alphabeta-d10-n50000000,-1,60
+19,9,2,22 37,cpp-alphabeta-d10-n50000000,ckpt-iter6000-e943b3ba-s512,-1,46

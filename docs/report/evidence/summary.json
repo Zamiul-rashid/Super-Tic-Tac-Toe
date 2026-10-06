@@ -165,7 +165,7 @@
   ],
   "championships": [
     {
-      "label": "Iteration 4530 (new)",
+      "label": "Iteration 4530",
       "key": "iter4530",
       "candidate": "ckpt-iter4530-cb04e705-s512",
       "matchups": {
@@ -240,11 +240,205 @@
           ]
         }
       }
+    },
+    {
+      "label": "Historical iteration 6000",
+      "key": "iter6000",
+      "candidate": "ckpt-iter6000-e943b3ba-s512",
+      "matchups": {
+        "cpp-alphabeta-d6": {
+          "wins": 19,
+          "draws": 0,
+          "losses": 1,
+          "score": 0.95,
+          "pair_bootstrap_ci95": [
+            0.85,
+            1.0
+          ]
+        },
+        "cpp-alphabeta-d4": {
+          "wins": 19,
+          "draws": 1,
+          "losses": 0,
+          "score": 0.975,
+          "pair_bootstrap_ci95": [
+            0.925,
+            1.0
+          ]
+        },
+        "tactical": {
+          "wins": 20,
+          "draws": 0,
+          "losses": 0,
+          "score": 1.0,
+          "pair_bootstrap_ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "threat-block": {
+          "wins": 20,
+          "draws": 0,
+          "losses": 0,
+          "score": 1.0,
+          "pair_bootstrap_ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "openspiel-mcts": {
+          "wins": 20,
+          "draws": 0,
+          "losses": 0,
+          "score": 1.0,
+          "pair_bootstrap_ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "utttai-128": {
+          "wins": 5,
+          "draws": 12,
+          "losses": 3,
+          "score": 0.55,
+          "pair_bootstrap_ci95": [
+            0.425,
+            0.7
+          ]
+        }
+      }
+    },
+    {
+      "label": "From-scratch iteration 6000",
+      "key": "scratch-6000",
+      "candidate": "ckpt-iter6000-fb4c810e-s512",
+      "matchups": {
+        "cpp-alphabeta-d6": {
+          "wins": 17,
+          "draws": 2,
+          "losses": 1,
+          "score": 0.9,
+          "pair_bootstrap_ci95": [
+            0.775,
+            1.0
+          ]
+        },
+        "cpp-alphabeta-d4": {
+          "wins": 20,
+          "draws": 0,
+          "losses": 0,
+          "score": 1.0,
+          "pair_bootstrap_ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "tactical": {
+          "wins": 20,
+          "draws": 0,
+          "losses": 0,
+          "score": 1.0,
+          "pair_bootstrap_ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "threat-block": {
+          "wins": 20,
+          "draws": 0,
+          "losses": 0,
+          "score": 1.0,
+          "pair_bootstrap_ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "openspiel-mcts-100": {
+          "wins": 20,
+          "draws": 0,
+          "losses": 0,
+          "score": 1.0,
+          "pair_bootstrap_ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "utttai-128": {
+          "wins": 6,
+          "draws": 10,
+          "losses": 4,
+          "score": 0.55,
+          "pair_bootstrap_ci95": [
+            0.35,
+            0.75
+          ]
+        },
+        "ckpt-iter6000": {
+          "wins": 9,
+          "draws": 9,
+          "losses": 2,
+          "score": 0.675,
+          "pair_bootstrap_ci95": [
+            0.525,
+            0.825
+          ]
+        },
+        "ckpt-iter1000": {
+          "wins": 13,
+          "draws": 5,
+          "losses": 2,
+          "score": 0.775,
+          "pair_bootstrap_ci95": [
+            0.625,
+            0.925
+          ]
+        },
+        "ckpt-iter2000": {
+          "wins": 14,
+          "draws": 6,
+          "losses": 0,
+          "score": 0.85,
+          "pair_bootstrap_ci95": [
+            0.725,
+            0.975
+          ]
+        },
+        "ckpt-iter3000": {
+          "wins": 12,
+          "draws": 6,
+          "losses": 2,
+          "score": 0.75,
+          "pair_bootstrap_ci95": [
+            0.6,
+            0.875
+          ]
+        },
+        "ckpt-iter4000": {
+          "wins": 10,
+          "draws": 8,
+          "losses": 2,
+          "score": 0.7,
+          "pair_bootstrap_ci95": [
+            0.55,
+            0.825
+          ]
+        },
+        "ckpt-iter5000": {
+          "wins": 7,
+          "draws": 11,
+          "losses": 2,
+          "score": 0.625,
+          "pair_bootstrap_ci95": [
+            0.475,
+            0.775
+          ]
+        }
+      }
     }
   ],
   "spot_checks": [
     {
-      "label": "Iteration 4530 vs uttt.ai-128, 2000 simulations (new)",
+      "label": "Iteration 4530 vs uttt.ai-128, 2000 simulations",
       "key": "iter4530-s2000-utttai128",
       "candidate": "ckpt-iter4530-cb04e705-s2000",
       "matchups": {
@@ -256,6 +450,294 @@
           "pair_bootstrap_ci95": [
             0.25,
             0.55
+          ]
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "label": "From-scratch run",
+      "key": "scratch",
+      "segments": [
+        {
+          "source": "runs/scratch-online/metrics.jsonl",
+          "first_iteration": 1,
+          "last_iteration": 1090,
+          "training_rows": 1090,
+          "recorded_training_games": 17440,
+          "median_iteration_seconds": 96.63,
+          "training_hours": 29.698269444444445,
+          "evaluation_overhead_seconds": {
+            "1000": 22517.434781990014
+          },
+          "median_stage_seconds": {
+            "selfplay": 41.89337040600367,
+            "reanalysis": 36.019263205016614,
+            "optimization": 17.471089107493754
+          },
+          "reanalysis_rows": 135599,
+          "suspected_mistakes": 5976,
+          "proven_mistakes": 1
+        },
+        {
+          "source": "runs/scratch-online-r2/metrics.jsonl",
+          "first_iteration": 1091,
+          "last_iteration": 6000,
+          "training_rows": 4910,
+          "recorded_training_games": 78560,
+          "median_iteration_seconds": 14.35,
+          "training_hours": 19.665533333333332,
+          "evaluation_overhead_seconds": {},
+          "median_stage_seconds": {
+            "selfplay": 8.923183569510002,
+            "reanalysis": 3.4062273204908706,
+            "optimization": 1.0017690704989946
+          },
+          "reanalysis_rows": 590877,
+          "suspected_mistakes": 21269,
+          "proven_mistakes": 5
+        }
+      ],
+      "pretraining_final": {
+        "epoch": 4,
+        "lr": 1.000000309380931e-05,
+        "train_loss": 1.8887539290247992,
+        "train_policy": 1.483919321820977,
+        "train_value": 0.3868558373032583,
+        "train_q": 0.01797876942991385,
+        "val_policy": 1.6746518578879126,
+        "val_value": 0.46397027117591344,
+        "val_q": 0.014166896724223131,
+        "value_std": 0.38939958810806274,
+        "seconds": 746.71
+      },
+      "dataset_summary": {
+        "games": 150000,
+        "positions": 5963024,
+        "kinds": {
+          "self": 75012,
+          "alphabeta": 74988
+        },
+        "ply_histogram": {
+          "0-8": 788213,
+          "9-17": 1012667,
+          "18-26": 1012441,
+          "27-35": 1012300,
+          "36-44": 994978,
+          "45-53": 819108,
+          "54-62": 302641,
+          "63-80": 20676
+        },
+        "workers": 10,
+        "elapsed_seconds": 395.52,
+        "positions_per_second": 15076.339203766653,
+        "created": "2026-09-30T00:00:42",
+        "simulations": 512,
+        "leaf_batch": 64,
+        "alphabeta_share": 0.5,
+        "depths": [
+          4,
+          5,
+          6
+        ],
+        "seed": 7,
+        "native_build": {
+          "available": true,
+          "path": "/home/mt/Zami/Super-Tic-Tac-Toe/cpp/sttt_cpp.cpython-314-x86_64-linux-gnu.so",
+          "version": "0.9.0",
+          "build_id": "20260918084249_63a72ea",
+          "source_revision": "63a72ea"
+        }
+      },
+      "inline_benchmarks": [
+        {
+          "iteration": 1000,
+          "opponent": "alphabeta-v1",
+          "opponent_depth": 10,
+          "opponent_nodes": 50000000,
+          "simulations": 512,
+          "seed": 42,
+          "leaf_batch": 64,
+          "device": "cuda:0",
+          "summary": {
+            "wins": 9,
+            "draws": 6,
+            "losses": 5,
+            "games": 20,
+            "win_rate": 0.45,
+            "score_rate": 0.6,
+            "mean_moves": 51.65,
+            "mean_seconds": 1125.8638574507
+          }
+        }
+      ]
+    }
+  ],
+  "sweeps": [
+    {
+      "label": "Historical iteration 6000",
+      "key": "iter6000",
+      "budgets": {
+        "512": {
+          "wins": 11,
+          "draws": 5,
+          "losses": 4,
+          "score": 0.675,
+          "ci95": [
+            0.525,
+            0.825
+          ],
+          "seconds_per_game": 11.1568
+        },
+        "1024": {
+          "wins": 16,
+          "draws": 4,
+          "losses": 0,
+          "score": 0.9,
+          "ci95": [
+            0.8,
+            1.0
+          ],
+          "seconds_per_game": 16.7566
+        },
+        "2000": {
+          "wins": 16,
+          "draws": 4,
+          "losses": 0,
+          "score": 0.9,
+          "ci95": [
+            0.825,
+            0.975
+          ],
+          "seconds_per_game": 26.5633
+        }
+      },
+      "comparisons": {
+        "512->1024": {
+          "subject": "ckpt-iter6000-e943b3ba-s512",
+          "subject_b": "ckpt-iter6000-e943b3ba-s1024",
+          "difference": 0.225,
+          "score_rate_a": 0.675,
+          "score_rate_b": 0.9,
+          "ci_low": 0.075,
+          "ci_high": 0.4,
+          "confidence": 0.95,
+          "pairs": 10,
+          "games": 40,
+          "iterations": 10000,
+          "seed": 4243
+        },
+        "512->2000": {
+          "subject": "ckpt-iter6000-e943b3ba-s512",
+          "subject_b": "ckpt-iter6000-e943b3ba-s2000",
+          "difference": 0.225,
+          "score_rate_a": 0.675,
+          "score_rate_b": 0.9,
+          "ci_low": 0.05,
+          "ci_high": 0.4,
+          "confidence": 0.95,
+          "pairs": 10,
+          "games": 40,
+          "iterations": 10000,
+          "seed": 4243
+        }
+      }
+    },
+    {
+      "label": "From-scratch iteration 6000",
+      "key": "scratch-6000",
+      "budgets": {
+        "512": {
+          "wins": 16,
+          "draws": 2,
+          "losses": 2,
+          "score": 0.85,
+          "ci95": [
+            0.725,
+            0.95
+          ],
+          "seconds_per_game": 6.2236
+        },
+        "1024": {
+          "wins": 14,
+          "draws": 6,
+          "losses": 0,
+          "score": 0.85,
+          "ci95": [
+            0.775,
+            0.925
+          ],
+          "seconds_per_game": 6.9797
+        },
+        "2000": {
+          "wins": 15,
+          "draws": 4,
+          "losses": 1,
+          "score": 0.85,
+          "ci95": [
+            0.75,
+            0.95
+          ],
+          "seconds_per_game": 8.8909
+        }
+      },
+      "comparisons": {
+        "512->1024": {
+          "subject": "ckpt-iter6000-fb4c810e-s512",
+          "subject_b": "ckpt-iter6000-fb4c810e-s1024",
+          "difference": 0.0,
+          "score_rate_a": 0.85,
+          "score_rate_b": 0.85,
+          "ci_low": -0.125,
+          "ci_high": 0.15,
+          "confidence": 0.95,
+          "pairs": 10,
+          "games": 40,
+          "iterations": 10000,
+          "seed": 4243
+        },
+        "512->2000": {
+          "subject": "ckpt-iter6000-fb4c810e-s512",
+          "subject_b": "ckpt-iter6000-fb4c810e-s2000",
+          "difference": 0.0,
+          "score_rate_a": 0.85,
+          "score_rate_b": 0.85,
+          "ci_low": -0.15,
+          "ci_high": 0.175,
+          "confidence": 0.95,
+          "pairs": 10,
+          "games": 40,
+          "iterations": 10000,
+          "seed": 4243
+        }
+      }
+    }
+  ],
+  "sweep_differences": [
+    {
+      "minuend": "From-scratch iteration 6000",
+      "subtrahend": "Historical iteration 6000",
+      "budgets": {
+        "512": {
+          "difference": 0.175,
+          "ci95": [
+            0.025,
+            0.325
+          ]
+        },
+        "1024": {
+          "difference": -0.05,
+          "ci95": [
+            -0.175,
+            0.1
+          ]
+        },
+        "2000": {
+          "difference": -0.05,
+          "ci95": [
+            -0.15,
+            0.0
           ]
         }
       }

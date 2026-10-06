@@ -34,8 +34,10 @@ NAMES = {
 }
 
 
-def participant_label(name, candidate):
+def participant_label(name, candidate, labels=None):
     """Display label for a championship participant; generic across any roster."""
+    if labels and name in labels:
+        return labels[name]
     if name != candidate:
         return NAMES.get(name, name)
     sims = re.search(r"-s(\d+)$", candidate)
@@ -67,44 +69,66 @@ def collect(config_path):
                   ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "config": config, "sources": sources,
               "population": json.loads(read(config["population"])),
-              "pretraining": [json.loads(s) for s in read(config["pretraining"]).splitlines() if s.strip()],
               "training": [], "experiments": []}
-    fields = ("iteration", "loss", "q_loss", "seconds", "selfplay_seconds",
-              "positions", "games", "simulations", "leaf_batch", "mean_inference_batch",
-              "replay_sampling", "population_config_sha256")
-    for path in config["training"]:
-        records = [json.loads(s) for s in read(path).splitlines() if s.strip()]
-        full, overhead, duplicates = {}, {}, 0
-        requested, actual = Counter(), Counter()
-        for r in records:
-            if r["iteration"] > config["cutoff_iteration"]:
-                continue
-            if "loss" not in r:
-                if "evaluation_overhead_seconds" in r:
-                    overhead[r["iteration"]] = r["evaluation_overhead_seconds"]
-                continue
-            duplicates += int(r["iteration"] in full)
-            full[r["iteration"]] = r
-        for r in full.values():
-            requested.update(r.get("population_requested_counts", {}))
-            actual.update(r.get("population_match_counts", {}))
-        result["training"].append({"source": path, "raw_records": len(records),
-            "duplicate_full_records": duplicates, "overhead": overhead,
-            "requested": dict(requested), "actual": dict(actual),
-            "rows": [{k: r.get(k) for k in fields} for _, r in sorted(full.items())]})
-    for item in config["experiments"]:
-        exp = {"label": item["label"]}
-        for key, filename in (("championship", "tournament.json"), ("sweep", "budget_sweep.json")):
-            exp[key] = json.loads(read(str(Path(item[key]) / filename)))
-            exp[key + "_manifest"] = json.loads(read(str(Path(item[key]) / "manifest.json")))
-        exp["games"] = _load_games(read, item["championship"])
-        result["experiments"].append(exp)
+    archived = config.get("archived_snapshot")
+    if archived:
+        # The original archived runs no longer exist; carry their already-captured
+        # rows and hashes forward unchanged instead of re-reading them.
+        raw = (ROOT / archived).read_bytes()
+        base = json.loads(raw)
+        for key in ("pretraining", "training", "experiments"):
+            result[key] = base[key]
+        archived_paths = {config["pretraining"], *config["training"]} | {
+            str(Path(e[k]) / f) for e in config["experiments"]
+            for k, f in (("championship", "tournament.json"), ("championship", "manifest.json"),
+                         ("championship", "championship_games.csv"),
+                         ("sweep", "budget_sweep.json"), ("sweep", "manifest.json"))}
+        sources.extend(s for s in base["sources"] if s["path"] in archived_paths)
+        # Keep pointing at the original collection, not at the previous refresh.
+        result["archived_from"] = base.get("archived_from") or {
+            "path": archived, "sha256": hashlib.sha256(raw).hexdigest(),
+            "captured_at": base["captured_at"], "code_revision": base["code_revision"]}
+    else:
+        result["pretraining"] = _jsonl(read(config["pretraining"]))
+        for path in config["training"]:
+            result["training"].append(_training_segment(read, path, config["cutoff_iteration"]))
+        for item in config["experiments"]:
+            exp = {"label": item["label"]}
+            for key, filename in (("championship", "tournament.json"), ("sweep", "budget_sweep.json")):
+                exp[key] = json.loads(read(str(Path(item[key]) / filename)))
+                exp[key + "_manifest"] = json.loads(read(str(Path(item[key]) / "manifest.json")))
+            exp["games"] = _load_games(read, item["championship"])
+            result["experiments"].append(exp)
+    # Complete training runs (pretraining plus online segments), plotted on their own.
+    result["runs"] = []
+    for item in config.get("runs", []):
+        run = {"label": item["label"], "key": item["key"],
+               "pretraining": _jsonl(read(item["pretraining"])),
+               "segments": [_training_segment(read, path, extras=True) for path in item["training"]],
+               "dataset_summary": json.loads(read(item["dataset_summary"]))
+               if "dataset_summary" in item else None,
+               "inline_benchmarks": [json.loads(read(b)) for b in item.get("inline_benchmarks", [])]}
+        losses = {}
+        for path in item.get("logs", []):
+            for m in LOSS_LINE.finditer(read(path)):
+                losses[int(m[1])] = {"policy_loss": float(m[2]), "value_loss": float(m[3]),
+                                     "lr": float(m[4])}
+        for seg in run["segments"]:
+            for r in seg["rows"]:
+                r.update(losses.get(r["iteration"], {}))
+        result["runs"].append(run)
+    result["sweeps"] = []
+    for item in config.get("sweeps", []):
+        result["sweeps"].append({"label": item["label"], "key": item["key"],
+            "sweep": json.loads(read(str(Path(item["sweep"]) / "budget_sweep.json"))),
+            "sweep_manifest": json.loads(read(str(Path(item["sweep"]) / "manifest.json")))})
     # Generic N-championship / N-spot-check evidence, any roster size, kept separate from
     # the archived `experiments` comparison above so archived figures never change.
     for group in ("championships", "spot_checks"):
         result[group] = []
         for item in config.get(group, []):
             exp = {"label": item["label"], "key": item.get("key", item["label"]),
+                   "labels": item.get("labels", {}),
                    "championship": json.loads(read(str(Path(item["championship"]) / "tournament.json"))),
                    "championship_manifest": json.loads(
                        read(str(Path(item["championship"]) / "manifest.json"))),
@@ -115,6 +139,52 @@ def collect(config_path):
                  "sttt/evaluation.py", "scripts/evaluation_suite.py"):
         read(path)
     return result
+
+
+LOSS_LINE = re.compile(r"^iteration (\d+): loss=\S+ policy=(\S+) value=(\S+) lr=(\S+)", re.M)
+TRAINING_FIELDS = ("iteration", "loss", "q_loss", "seconds", "selfplay_seconds",
+                   "positions", "games", "simulations", "leaf_batch", "mean_inference_batch",
+                   "replay_sampling", "population_config_sha256")
+
+
+def _jsonl(text):
+    return [json.loads(s) for s in text.splitlines() if s.strip()]
+
+
+def _run_extras(r):
+    """Stage times and reanalysis counts kept for complete runs only."""
+    stages = (r.get("stage_seconds") or {}).get("stages", {})
+    rea = r.get("reanalysis") or {}
+    return {"selfplay_stage": stages.get("selfplay"), "reanalysis_stage": stages.get("reanalysis"),
+            "optimization_stage": stages.get("optimization"),
+            "reanalysis_rows": rea.get("rows_added", 0),
+            "suspected_mistakes": rea.get("suspected_mistakes", 0),
+            "proven_mistakes": rea.get("proven_mistakes", 0),
+            "reanalysis_sample_fraction": (r.get("replay_sample_kind_fractions") or {}).get("reanalysis", 0.0)}
+
+
+def _training_segment(read, path, cutoff=None, extras=False):
+    """Full training rows of one metrics.jsonl, with evaluation overhead kept apart."""
+    records = _jsonl(read(path))
+    full, overhead, duplicates = {}, {}, 0
+    requested, actual = Counter(), Counter()
+    for r in records:
+        if cutoff is not None and r["iteration"] > cutoff:
+            continue
+        if "loss" not in r:
+            if "evaluation_overhead_seconds" in r:
+                overhead[r["iteration"]] = r["evaluation_overhead_seconds"]
+            continue
+        duplicates += int(r["iteration"] in full)
+        full[r["iteration"]] = r
+    for r in full.values():
+        requested.update(r.get("population_requested_counts", {}))
+        actual.update(r.get("population_match_counts", {}))
+    return {"source": path, "raw_records": len(records),
+            "duplicate_full_records": duplicates, "overhead": overhead,
+            "requested": dict(requested), "actual": dict(actual),
+            "rows": [{**{k: r.get(k) for k in TRAINING_FIELDS}, **(_run_extras(r) if extras else {})}
+                     for _, r in sorted(full.items())]}
 
 
 def score(row, subject):
@@ -172,6 +242,14 @@ def validate(data):
     for group in ("championships", "spot_checks"):
         for e in data.get(group, []):
             _validate_matrix(e["label"], e["championship"], e["games"])
+    for e in data.get("sweeps", []):
+        for arm in e["sweep"]["budgets"].values():
+            p = pair_scores(arm["game_rows"], arm["entrant"])
+            assert np.isclose(p.mean(), arm["score_rate"]), e["label"]
+            assert np.allclose(interval(p), [arm["ci_low"], arm["ci_high"]]), e["label"]
+    for run in data.get("runs", []):
+        its = [r["iteration"] for seg in run["segments"] for r in seg["rows"]]
+        assert len(its) == len(set(its)), f"{run['label']}: training segments overlap"
     iterations = [r["iteration"] for p in data["training"] for r in p["rows"]]
     assert len(iterations) == len(set(iterations)), "Training segments overlap"
 
@@ -188,7 +266,7 @@ def clean(ax, axis="y"):
     ax.grid(axis=axis, alpha=.18, linewidth=.5)
 
 
-def matrix_figure(t, output, name, title):
+def matrix_figure(t, output, name, title, labels=None):
     """Score matrix heatmap for one championship; generic over roster size."""
     names = t["participants"]
     candidate = names[0]
@@ -198,29 +276,32 @@ def matrix_figure(t, output, name, title):
             if i != j:
                 r = t["matrix"][a][b]; n = sum(r.values())
                 matrix[i, j] = (r["wins"] + .5*r["draws"])/n
-    labels = [participant_label(n, candidate) for n in names]
-    fig, ax = plt.subplots(figsize=(8.4, 6.7), layout="constrained")
+    labels = [participant_label(n, candidate, labels) for n in names]
+    size = (8.4, 6.7) if len(names) <= 8 else (.62*len(names) + 3.6,)*2
+    fig, ax = plt.subplots(figsize=(size[0], size[1]*(.8 if len(names) > 8 else 1)),
+                           layout="constrained")
     im = ax.imshow(matrix, cmap="Blues", vmin=0, vmax=1)
     for i in range(len(names)):
         for j in range(len(names)):
             if i != j:
                 ax.text(j, i, f"{matrix[i,j]:.1%}", ha="center", va="center",
-                        color="white" if matrix[i,j] > .65 else "black", fontsize=10)
+                        color="white" if matrix[i,j] > .65 else "black",
+                        fontsize=10 if len(names) <= 8 else 8)
     ax.set(xticks=range(len(names)), yticks=range(len(names)), yticklabels=labels, title=title)
     ax.set_xticklabels(labels, rotation=35, ha="right")
     fig.colorbar(im, ax=ax, fraction=.04, label="Score rate (win = 1, draw = ½)")
     save(fig, output, name)
 
 
-def ratings_figure(t, output, name, title):
+def ratings_figure(t, output, name, title, labels=None):
     """Bayesian-Elo ratings with 95% CI for one championship; generic over roster size."""
     candidate = t["participants"][0]
     ranked = sorted(t["participants"], key=lambda n: -t["ratings"][n]["elo"])
     elo = np.array([t["ratings"][n]["elo"] for n in ranked])
     ci = np.array([t["ratings"][n]["elo_ci95"] for n in ranked])
-    labels = [participant_label(n, candidate) for n in ranked]
+    labels = [participant_label(n, candidate, labels) for n in ranked]
     y = np.arange(len(ranked))
-    fig, ax = plt.subplots(figsize=(8.2, 4.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(8.2, max(4.6, .38*len(ranked))), layout="constrained")
     colors = [BLUE if n == candidate else "#8a8a8a" for n in ranked]
     ax.errorbar(elo, y, xerr=ci, fmt="none", ecolor="#999999", capsize=4, zorder=2)
     ax.scatter(elo, y, color=colors, s=55, zorder=3)
@@ -240,9 +321,10 @@ def new_evaluation_figures(data, output):
         t = entry["championship"]
         key = entry.get("key", entry["label"])
         matrix_figure(t, output, f"championship-matrix-{key}",
-                      f"{entry['label']}: row player's score against column player")
+                      f"{entry['label']}: row player's score against column player",
+                      entry.get("labels"))
         ratings_figure(t, output, f"championship-ratings-{key}",
-                       f"{entry['label']}: Bayesian Elo ratings")
+                       f"{entry['label']}: Bayesian Elo ratings", entry.get("labels"))
 
 
 def results_figures(data, output):
@@ -318,7 +400,13 @@ def training_figures(data, output):
     axes[0,0].legend(frameon=False, fontsize=8)
     save(fig, output, "training-dynamics")
 
-    pre = data["pretraining"]
+    pretraining_figure(data["pretraining"], output, "pretraining-losses")
+    population_figure(data["population"]["quotas"], data["training"], output,
+                      "population-composition",
+                      "Population composition in the included training segments")
+
+
+def pretraining_figure(pre, output, name):
     fig, axes = plt.subplots(1, 3, figsize=(10, 3.2), layout="constrained")
     for ax, field, title in zip(axes, ("policy", "value", "q"),
                                ("(a) Policy cross-entropy", "(b) State-value MSE", "(c) Action-value MSE")):
@@ -327,12 +415,13 @@ def training_figures(data, output):
                     "o-", markersize=3, color=color, label=label)
         ax.set(title=title, xlabel="Pretraining epoch"); clean(ax)
     axes[0].legend(frameon=False, fontsize=8)
-    save(fig, output, "pretraining-losses")
+    save(fig, output, name)
 
-    quotas = data["population"]["quotas"]
+
+def population_figure(quotas, segments, output, name, title):
     fig, ax = plt.subplots(figsize=(8.8, 3.7), layout="constrained")
     requested, actual = Counter(), Counter()
-    for phase in data["training"]:
+    for phase in segments:
         requested.update(phase["requested"]); actual.update(phase["actual"])
     keys = list(quotas); pos = np.arange(len(keys))
     ax.bar(pos-.24, [100*quotas[k]/sum(quotas.values()) for k in keys], width=.24,
@@ -341,10 +430,92 @@ def training_figures(data, output):
            label="Recorded request", color=BLUE)
     ax.bar(pos+.24, [100*actual[k]/sum(actual.values()) for k in keys], width=.24,
            label="Recorded actual family", color=GREEN)
-    ax.set(xticks=pos, xticklabels=keys, ylabel="Share of games (%)",
-           title="Population composition in the included training segments")
+    ax.set(xticks=pos, xticklabels=keys, ylabel="Share of games (%)", title=title)
     ax.legend(frameon=False, ncols=3, fontsize=8); clean(ax)
-    save(fig, output, "population-composition")
+    save(fig, output, name)
+
+
+def run_figures(data, output):
+    """Pretraining, online dynamics and population mix for each complete run."""
+    for run in data.get("runs", []):
+        key, rows = run["key"], [r for seg in run["segments"] for r in seg["rows"]]
+        x = np.array([r["iteration"] for r in rows])
+        fig, axes = plt.subplots(2, 2, figsize=(10, 6.4), layout="constrained")
+        panels = ((axes[0, 0], (("policy_loss", "Policy cross-entropy", BLUE),),
+                   "(a) Policy loss"),
+                  (axes[0, 1], (("value_loss", "State-value MSE", RED),
+                                ("q_loss", "Action-value MSE", GREEN)), "(b) Value and Q losses"),
+                  (axes[1, 0], (("lr", "Learning rate", BLUE),), "(c) Learning rate"),
+                  (axes[1, 1], (("seconds", "Seconds per iteration", BLUE),),
+                   "(d) Seconds per training iteration"))
+        for ax, series, title in panels:
+            for field, label, color in series:
+                y = np.array([r.get(field, np.nan) for r in rows], dtype=float)
+                if field == "lr":
+                    ax.plot(x, y, color=color, lw=1.3, label=label)
+                    continue
+                ax.plot(x, y, color=color, alpha=.16, lw=.5)
+                window = min(100, len(y))
+                smooth = np.convolve(y, np.ones(window)/window, mode="valid")
+                ax.plot(x[window-1:], smooth, color=color, lw=1.3, label=f"{label} (100-it. mean)")
+            for seg in run["segments"][1:]:
+                ax.axvline(seg["rows"][0]["iteration"], color="gray", lw=.7, ls="--")
+            ax.set(title=title, xlabel="Completed iteration"); clean(ax)
+        axes[0, 1].legend(frameon=False, fontsize=8)
+        axes[1, 1].set_yscale("log")
+        save(fig, output, f"training-dynamics-{key}")
+        pretraining_figure(run["pretraining"], output, f"pretraining-losses-{key}")
+        population_figure(data["population"]["quotas"], run["segments"], output,
+                          f"population-composition-{key}", f"Population composition: {run['label']}")
+
+
+def sweep_figure(data, output):
+    """Depth-10 AlphaBeta score by learner search budget, one series per checkpoint."""
+    sweeps = data.get("sweeps", [])
+    if not sweeps:
+        return
+    fig, ax = plt.subplots(figsize=(5.4, 3.4), layout="constrained")
+    for k, e in enumerate(sweeps):
+        budgets = sorted(e["sweep"]["budgets"], key=int)
+        pos = np.arange(len(budgets)) + (k - (len(sweeps)-1)/2)*.14
+        arms = [e["sweep"]["budgets"][b] for b in budgets]
+        pts = np.array([a["score_rate"] for a in arms])*100
+        err = np.array([[100*a["score_rate"]-100*a["ci_low"] for a in arms],
+                        [100*a["ci_high"]-100*a["score_rate"] for a in arms]])
+        color = [BLUE, RED, GREEN, ORANGE][k % 4]
+        ax.errorbar(pos, pts, yerr=err, fmt="o", capsize=4, color=color, label=e["label"])
+        for xi, yi in zip(pos, pts):
+            ax.annotate(f"{yi:.1f}%", (xi, yi), xytext=(-8 if k == 0 else 8, -3),
+                        textcoords="offset points", fontsize=8, ha="right" if k == 0 else "left")
+    ax.set(xticks=range(len(budgets)), xticklabels=[f"{b} sims" for b in budgets],
+           ylim=(0, 105), ylabel="Score (%)",
+           title="Depth-10 AlphaBeta, 20 games per budget, same openings")
+    ax.set_xlim(-.6, len(budgets) - .4)
+    ax.axhline(50, color="gray", ls="--", lw=.8); clean(ax)
+    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    save(fig, output, "d10-sweep-6000")
+
+
+def progression_figure(data, output):
+    """Pool-relative Elo of one run's checkpoints, read from a single championship."""
+    spec = data["config"].get("progression")
+    if not spec:
+        return
+    entry = next(e for e in data["championships"] if e["key"] == spec["championship"])
+    ratings = entry["championship"]["ratings"]
+    points = sorted(spec["points"].items(), key=lambda kv: kv[1])
+    x = np.array([it for _, it in points])
+    elo = np.array([ratings[n]["elo"] for n, _ in points])
+    ci = np.array([ratings[n]["elo_ci95"] for n, _ in points])
+    fig, ax = plt.subplots(figsize=(5.4, 3.4), layout="constrained")
+    ax.errorbar(x, elo, yerr=ci, fmt="o-", color=BLUE, capsize=4, label=spec["label"])
+    for (name, label), color in zip(spec["references"].items(), [RED, GREEN, ORANGE]):
+        ax.axhline(ratings[name]["elo"], color=color, ls="--", lw=1,
+                   label=f"{label} ({ratings[name]['elo']:.0f})")
+    ax.set(xlabel="Training iteration of the evaluated snapshot",
+           ylabel="Bayesian Elo (pool-relative)", title="Checkpoint progression, one shared pool")
+    ax.legend(frameon=False, fontsize=8, loc="lower right", bbox_to_anchor=(1, .1)); clean(ax)
+    save(fig, output, "elo-progression")
 
 
 def diagram_canvas(title, height=5):
@@ -419,7 +590,8 @@ def write_summary(data, dest):
                "recorded_training_games": sum(r["games"] for r in rows),
                "median_iteration_seconds": float(np.median([r["seconds"] for r in rows])),
                "evaluation_overhead_records": sum(len(p["overhead"]) for p in data["training"]),
-               "experiments": [], "championships": [], "spot_checks": []}
+               "experiments": [], "championships": [], "spot_checks": [], "runs": [],
+               "sweeps": []}
     for e in data["experiments"]:
         t = e["championship"]; c = t["participants"][0]
         item = {"label": e["label"], "candidate": c,
@@ -434,6 +606,55 @@ def write_summary(data, dest):
             t = e["championship"]; c = t["participants"][0]
             summary[group].append({"label": e["label"], "key": e.get("key", e["label"]),
                                     "candidate": c, "matchups": _matchup_summary(t, e["games"], c)})
+    for run in data.get("runs", []):
+        segs = []
+        for seg in run["segments"]:
+            r = seg["rows"]
+            segs.append({"source": seg["source"], "first_iteration": r[0]["iteration"],
+                         "last_iteration": r[-1]["iteration"], "training_rows": len(r),
+                         "recorded_training_games": sum(x["games"] for x in r),
+                         "median_iteration_seconds": float(np.median([x["seconds"] for x in r])),
+                         "training_hours": sum(x["seconds"] for x in r)/3600,
+                         "evaluation_overhead_seconds": seg["overhead"]})
+            if "reanalysis_rows" in r[0]:
+                segs[-1].update({
+                    "median_stage_seconds": {k: float(np.median([x[k + "_stage"] for x in r]))
+                                             for k in ("selfplay", "reanalysis", "optimization")},
+                    "reanalysis_rows": sum(x["reanalysis_rows"] for x in r),
+                    "suspected_mistakes": sum(x["suspected_mistakes"] for x in r),
+                    "proven_mistakes": sum(x["proven_mistakes"] for x in r)})
+        summary["runs"].append({"label": run["label"], "key": run["key"], "segments": segs,
+                                "pretraining_final": run["pretraining"][-1],
+                                "dataset_summary": run.get("dataset_summary"),
+                                "inline_benchmarks": [{k: b.get(k) for k in (
+                                    "iteration", "opponent", "opponent_depth", "opponent_nodes",
+                                    "simulations", "seed", "leaf_batch", "device", "summary")}
+                                    for b in run.get("inline_benchmarks", [])]})
+    sweeps = data.get("sweeps", [])
+    summary["sweep_differences"] = []
+    for other in sweeps[1:]:
+        # Same openings in both sweeps make the per-pair difference the right unit.
+        diffs = {}
+        for budget, arm in other["sweep"]["budgets"].items():
+            base = sweeps[0]["sweep"]["budgets"].get(budget)
+            if base is None:
+                continue
+            openings = lambda rows: {r["pair_id"]: r["opening_moves"] for r in rows}
+            if openings(arm["game_rows"]) != openings(base["game_rows"]):
+                continue
+            d = pair_scores(arm["game_rows"], arm["entrant"]) - pair_scores(base["game_rows"], base["entrant"])
+            diffs[budget] = {"difference": float(d.mean()), "ci95": interval(d).tolist()}
+        summary["sweep_differences"].append({"minuend": other["label"],
+                                             "subtrahend": sweeps[0]["label"], "budgets": diffs})
+    for e in data.get("sweeps", []):
+        arms = {}
+        for budget, arm in e["sweep"]["budgets"].items():
+            counts = Counter(score(r, arm["entrant"]) for r in arm["game_rows"])
+            arms[budget] = {"wins": counts[1.], "draws": counts[.5], "losses": counts[0.],
+                            "score": arm["score_rate"], "ci95": [arm["ci_low"], arm["ci_high"]],
+                            "seconds_per_game": arm["seconds_per_game"]}
+        summary["sweeps"].append({"label": e["label"], "key": e["key"], "budgets": arms,
+                                  "comparisons": e["sweep"].get("comparisons", {})})
     dest.write_text(json.dumps(summary, indent=2)+"\n")
 
 
@@ -456,6 +677,9 @@ def main():
     results_figures(data, figures)
     new_evaluation_figures(data, figures)
     training_figures(data, figures)
+    run_figures(data, figures)
+    sweep_figure(data, figures)
+    progression_figure(data, figures)
     diagrams(figures)
     write_summary(data, evidence / "summary.json")
     print(f"Verified game aggregates and paired intervals; wrote figures to {figures}")
