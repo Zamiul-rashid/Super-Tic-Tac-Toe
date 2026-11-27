@@ -1,0 +1,24 @@
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Search and Self Play:} AlphaGo combined a policy network and a value network with tree search \cite{silver2016alphago}.
+AlphaGo Zero removed the human games \cite{silver2017alphagozero}, and AlphaZero applied one algorithm to chess, shogi and Go \cite{silver2017alphazero}.
+Their search rule descends from bandit based planning \cite{kocsis2006uct} and from bandits with a prior \cite{rosin2011puct}.
+\sys adopts this loop and adds no new learning algorithm.
+Alpha--beta search \cite{knuth1975alphabeta} is the classical alternative, and here it supplies training opponents and baselines.
+
+\textbf{Training with Limited Compute:} ELF OpenGo is a large open reimplementation of AlphaZero, and its authors report the cost and the instabilities of training \cite{tian2019elf}.
+PCZero improves data efficiency with a path consistency loss \cite{zhao2022pczero}.
+Reanalyse computes fresh targets for stored positions with a newer network \cite{schrittwieser2021reanalyse}.
+Our loss review step applies that idea only to games that the learner lost.
+
+\textbf{Agents for the Game:} Bertholon et al.\ give a winning strategy for the first player in a variant where a won local board stays playable \cite{bertholon2020uttt}.
+Their proof does not cover the variant studied here, in which a won local board is closed.
+The \utttai agent of Nowaczy\'nski is an open source agent in the style of AlphaZero that plays in a browser \cite{nowaczynski2021utttai}.
+We use its released network as a training opponent and as the strongest external reference.
+OpenSpiel is a framework of games and algorithms \cite{lanctot2019openspiel}.
+Its tree search with random rollouts is a weak baseline here.
+
+\textbf{Network Components:} \net is built from residual blocks \cite{he2016resnet}, skip connections in the manner of U-Net \cite{ronneberger2015unet} and GroupNorm \cite{wu2018groupnorm}.
+None of these parts is new.
+The contribution of \net is their arrangement around the two scales of this game.

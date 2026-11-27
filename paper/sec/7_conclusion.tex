@@ -1,0 +1,13 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+One recipe, run once from random weights on one workstation, trained an agent that is ahead of five baselines without a network.
+The final checkpoint of \sys is also narrowly ahead of the legacy checkpoint in their direct match.
+In this project, a fresh run with one resume thus did no worse than a lineage that was resumed and changed many times.
+This observation rests on one run per history and on a match of \GamesPerMatch{} games, and it is no general rule.
+
+The match against the \utttai agent is undetermined.
+So is the difference between the two checkpoints against alpha--beta search at depth \SweepDepth.
+A repeated evaluation moved the score of one checkpoint by \ReplayShift{} points on identical openings.
+Matches of \PairsPerMatch{} opening pairs thus separate an agent from clearly weaker opponents and do not rank agents of similar strength.
+Further seeds, larger matches on openings held out from development and ablations of single components are the next steps.

@@ -1,0 +1,167 @@
+\section{Game and Notation}
+\label{sec:game}
+
+The board holds nine local boards arranged as a $3\times3$ macro board, and each local board has $3\times3$ cells.
+Two players alternate, and a move marks one empty cell.
+The position of that cell inside its local board selects the local board for the reply.
+Fig.~\ref{fig:overview}(a) shows an example, in which the framed last move sends the opponent to the shaded local board.
+A player who completes a line in a local board wins it, and a full local board without a line is drawn.
+We study the \emph{closed} variant, in which a won or drawn local board accepts no further marks.
+A player who is sent to a closed local board may move in any open one.
+Three won local boards in a line of the macro board win the game.
+The game is a draw when every local board is closed without such a line.
+
+A state $s$ holds the 81 cell contents, the nine local board results, the player to move and the forced local board, if any.
+Local boards and their cells are both numbered from zero to eight in reading order.
+An action $a = 9b + c$ names cell $c$ of local board $b$, so every position shares one set of 81 actions.
+The legal actions $\Acts(s)$ are the empty cells of the permitted open local boards.
+A forced position thus offers at most nine legal actions, while the first move of a game may take any cell.
+Outcomes are $+1$, $0$ and $-1$ for a win, a draw and a loss of the player to move.
+
+\section{Method}
+\label{sec:method}
+
+\sys follows the AlphaZero loop of Fig.~\ref{fig:overview}(b).
+This section describes its network, its search, its training targets and the two parts that shape its training games.
+
+\subsection{Network}
+\label{sec:net}
+
+\net maps one position to move probabilities, one state value and one value per action.
+The input describes the position from the side of the player to move, so one network serves both players.
+It has 289 binary features.
+Three features per cell mark an empty cell, a mark of the mover and a mark of the opponent.
+Four features per local board mark an open board, a board won by either player and a drawn board.
+Ten further features name the forced local board or a free choice.
+The network arranges all features as eight $9\times9$ planes.
+Three planes hold the cell features, and four planes repeat the status of each local board over its cells.
+The last plane marks the forced local board, or the whole board for a free choice.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{\textbf{Stages of \net:} Output shapes are given as channels by height by width.}
+\label{tab:net}
+\IfFileExists{generated/table_net.tex}{\input{generated/table_net}}{\tabletbd[3cm]{generated/table\_net.tex is missing, run the analysis script}}
+\end{table}
+
+Table~\ref{tab:net} lists the stages.
+A stem and two residual blocks \cite{he2016resnet} compute features for the 81 cells.
+A convolution with stride 3 then maps each local board to one position of a $3\times3$ grid.
+Three residual blocks on this grid relate the nine local boards to each other.
+A transposed convolution returns to the $9\times9$ grid.
+The fuse stage concatenates this result with the cell features and the input planes, as the skip connections of U-Net do \cite{ronneberger2015unet}.
+All normalization layers are GroupNorm \cite{wu2018groupnorm}, which behaves identically for one position and for a training batch.
+
+The policy head and the action value head read the fused cell features and give one output per cell.
+The state value head reads the nine board features directly.
+This layout follows the board aware network of the \utttai agent \cite{nowaczynski2021utttai}.
+\net differs from that network in its input features, its widths, its normalization and its value target.
+It has \NetParams{} parameters.
+We did not compare \net with a network that lacks the two scales, so its contribution to strength is untested.
+
+\subsection{Search}
+\label{sec:search}
+
+Moves are chosen by a tree search that \net guides.
+Each simulation descends from the root and selects, in state $s$, the action
+\begin{equation}
+a^\ast = \arg\max_{a\in\Acts(s)} \left[ Q(s,a) + c\,P(s,a)\,\frac{\sqrt{N(s)+1}}{1+N(s,a)} \right].
+\label{eq:puct}
+\end{equation}
+Here $N$ counts visits, $Q$ is the mean value of an action, $P$ is its prior from \net and $c = \Cpuct$.
+The leaf that a simulation reaches is evaluated by \net, and its value is backed up with alternating sign.
+Eq.~\eqref{eq:puct} is the PUCT rule of AlphaZero \cite{rosin2011puct,silver2017alphazero}.
+
+Four additions to this rule keep the search efficient.
+Up to \TrainLeafBatch{} leaves are collected before one call of \net, and a virtual loss steers the simulations of a batch to different paths \cite{chaslot2008parallel}.
+Terminal outcomes are propagated as exact values, so a proven line needs no further visits \cite{winands2008mctssolver}.
+Once an action has \SoftMinVisits{} visits, its exploration term is scaled down when its value lies more than \SoftMargin{} below the best action.
+The scale never falls below \SoftFloor.
+The subtree below the chosen move is kept for the next turn.
+
+During training, the priors at the root are mixed with Dirichlet noise \cite{silver2017alphagozero}.
+The noise has concentration \DirAlpha{} and a weight of \DirMix\,\%.
+The first \SampleMoves{} plies of a game are sampled from the visit counts, and later moves take the most visited action.
+
+\subsection{Training Targets}
+\label{sec:targets}
+
+Each searched position of the learner gives three targets.
+The policy target $\pi$ is the normalized visit count at the root.
+Its value target $z$ is the final outcome of the game for the player to move.
+The action value target $q_a$ is the mean backed up value of root action $a$, and the mask $m_a$ marks the visited actions.
+With policy $p_\theta$, state value $v_\theta$ and action values $\hat q_\theta$, the loss of one position is
+\begin{equation}
+\mathcal{L} = -\sum_{a} \pi_a \log p_\theta(a\mid s) + (v_\theta - z)^2
+ + \frac{\sum_a m_a (\hat q_{\theta,a} - q_a)^2}{\sum_a m_a}.
+\label{eq:loss}
+\end{equation}
+The third term follows the action value learning of the \utttai agent and supervises only visited actions.
+Normal play uses the policy and the state value, and the action value head acts as an auxiliary task.
+
+Optimization uses AdamW \cite{loshchilov2019adamw} with weight decay $\WeightDecay$, a gradient norm limit of \GradClip{} and mixed precision.
+Every sampled position is rotated or reflected at random, with its targets, into one of the eight symmetries of the board.
+
+\subsection{Opponent Population}
+\label{sec:population}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{\textbf{Opponent population:} Games per hundred scheduled training games and the budget of each opponent.}
+\label{tab:population}
+\IfFileExists{generated/table_population.tex}{\input{generated/table_population}}{\tabletbd[3cm]{generated/table\_population.tex is missing, run the analysis script}}
+\tablenote{The learner searches with \TrainSims{} simulations in every game. A budget with slashes or a range is drawn per game. Alpha--beta search is capped at \PopNodesLo{} to \PopNodesHi{} nodes.}
+\end{table}
+
+The learner does not train on self play alone.
+Every hundred scheduled games follow the quotas of Table~\ref{tab:population}, and the schedule continues across iteration boundaries.
+Self play records the positions of both sides, while a game against another opponent records only the positions of the learner.
+Earlier snapshots of the same run enter the population as soon as they exist, and until then their games fall back to self play.
+In this run, the slot for the best snapshot was also filled by earlier snapshots.
+
+The remaining opponents are weak and add variety.
+A tactical bot searches with alpha--beta to depth 2.
+The threat blocker rejects moves that allow an immediate win of the game and prefers moves that create threats.
+Simple fixed policies prefer the center, the corners or an immediate win of a board, with some random moves.
+
+Over the whole run, self play supplied \ShareSelf\,\% of the games.
+The \utttai agent and alpha--beta search supplied \ShareUtttai\,\% and \ShareAlphabeta\,\%, and earlier snapshots supplied \ShareHistory\,\%.
+The quotas were fixed before the run, and no quota was tuned.
+Their effect against pure self play was not measured.
+
+\subsection{Loss Review}
+\label{sec:review}
+
+Loss review searches lost games a second time with a larger budget.
+After the games of an iteration, it samples positions from the games that the learner lost.
+A decisive self play game counts as a loss, because one of its two sides lost.
+Each sampled position is searched again by the current network with \ReanSims{} simulations, four times the budget of game generation.
+The new policy, the new action values and the game outcome enter the replay buffer as one additional row.
+
+The original rows stay in the buffer.
+Added rows are capped at \ReanFraction\,\% of the new positions.
+Losses to opponents against which the running score of the learner is below 50\,\% are reviewed first.
+A reviewed move is a \emph{suspected mistake} when another action exceeds its value by more than \ReanMargin.
+
+Over the run, loss review added \ReviewRows{} rows to the replay buffer and flagged \ReviewSuspected{} of the reviewed moves as suspected mistakes.
+In only \ReviewProven{} of these positions did exact values prove that the played move was worse.
+At the end of the run, \ReviewShareEnd\,\% of the sampled training positions came from loss review.
+The run has no arm without loss review, so the effect of this step on strength is untested.
+
+\subsection{Implementation}
+\label{sec:impl}
+
+\textbf{Native Engine:} The rules, alpha--beta search and the tree search are written in C++ on bitboards and are called from Python.
+A Python implementation of the same rules is the reference.
+Tests compare both implementations on legal moves, transitions and outcomes.
+
+\textbf{Game Generation:} Worker processes on the CPU own the games and the search trees.
+One parent process holds the only copy of \net on the GPU, merges the leaf requests of all workers and answers them in batches.
+The weights stay fixed while the games of an iteration run.
+Loss review follows, and then \OptSteps{} optimizer steps with batches of \OptBatch{} positions.
+The replay buffer keeps the latest \ReplaySize{} positions and is sampled uniformly.
+
+\textbf{Checkpoints:} A full checkpoint stores the weights, the optimizer, the replay buffer, the random state and the position in the quota schedule.
+A run therefore resumes without repeating or skipping an iteration.
+Snapshots of the weights are saved every \SaveEvery{} iterations for use as opponents.
+Every thousandth snapshot is kept for evaluation.

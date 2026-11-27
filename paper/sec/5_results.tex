@@ -1,0 +1,146 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Training Dynamics and Cost}
+\label{sec:dynamics}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figs/fig_training.pdf}{\includegraphics[width=\linewidth]{fig_training}}{\phfig{8cm}{figs/fig\_training.pdf from figs/make\_plots\_fig.py}}
+\caption{\textbf{Training dynamics of the fresh run:} The top panel shows the policy loss.
+The middle panel shows the squared error of the state value and of the action values.
+The bottom panel shows the learning rate.
+Bold lines are trailing means over 100 iterations, and thin lines are values per iteration.
+The dotted vertical line marks the resume.}
+\label{fig:training}
+\end{figure}
+
+The online run took \TrainHours\,h on the one GPU.
+Its first segment needed \SegOneHours\,h for \SegOneIters{} iterations, and the second needed \SegTwoHours\,h for the rest.
+A median iteration lasted \SegOneMedianSec\,s in the first segment and \SegTwoMedianSec\,s in the second.
+In the second segment, game generation took a median of \SegTwoPlaySec\,s, loss review \SegTwoReviewSec\,s and optimization \SegTwoOptSec\,s.
+Optimization runs only on the GPU and took \SegOneOptSec\,s per iteration in the first segment.
+This points to the shared GPU as the main cause of the slow first segment, although the worker count also differed.
+At the pace of the second segment, the whole run would take about \IdleRunHours\,h.
+
+During training, the policy loss falls fast and then slowly (Fig.~\ref{fig:training}).
+Its mean over 100 iterations drops from \PolicyLossStart{} at the start to \PolicyLossEnd{} at the end.
+The state value error behaves differently.
+It falls from \ValueLossStart{} to \ValueLossMid{} by iteration \ValueLossMidIter{} and then rises to \ValueLossEnd{} while the learning rate decays.
+The rise coincides with the strongest checkpoint of the run, so the matches show no loss of strength.
+One possible reading is that later opponents and reviewed positions have outcomes that are harder to predict.
+The logs cannot confirm this reading, because the run recorded no fixed set of held out positions.
+
+\subsection{Strength of the Final Checkpoint}
+\label{sec:strength}
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{\textbf{Championship of \NEntrants{} entrants:} Ratings and scores over all games of each entrant, and the result of the final checkpoint against each entrant.}
+\label{tab:champ}
+\IfFileExists{generated/table_championship.tex}{\input{generated/table_championship}}{\tabletbd[5cm]{generated/table\_championship.tex is missing, run the analysis script}}
+\tablenote{W--D--L counts wins, draws and losses, and scores are in percent. The column headed $\pm$ is the 95\,\% half width of the Elo rating. Intervals are bootstrap intervals over the \PairsPerMatch{} opening pairs of a match, and a match of \GamesPerMatch{} wins has an interval of zero width, a property of resampling and no certainty. Bold marks the best value of the Elo column and of the first score column. A dash marks the pairing of the final checkpoint with itself. \LegacyNote{} The final checkpoint ran its network on the GPU, the other checkpoints on the CPU.}
+\end{table*}
+
+The final checkpoint is ahead of each of the five baselines (RQ1).
+Table~\ref{tab:champ} lists its \GamesPerMatch{} games against each entrant of the championship, and Table~\ref{tab:cross} lists all pairings.
+It wins all games against \FixedPerfect{} of the five baselines and scores \VsABSixScore\,\% against alpha--beta search at depth 6.
+Among these five matches, the lowest interval starts at \VsABSixCILo\,\%.
+The snapshots from iteration 2000 on also score at least \SnapMinVsABSix\,\% against alpha--beta search at depth 6.
+The baselines therefore do not separate the later snapshots from the final checkpoint.
+
+The match against the \utttai agent is \VerdictUtttai.
+The final checkpoint scores \VsUtttaiScore\,\% with \VsUtttaiWDL{} in wins, draws and losses.
+Its interval runs from \VsUtttaiCILo\,\% to \VsUtttaiCIHi\,\%, about \VsUtttaiHalfWidth{} points to either side.
+A match of this size therefore detects only an advantage larger than that half width.
+The \utttai agent searched with \UtttaiSims{} simulations per move against \EvalSims{} for the final checkpoint.
+The match is therefore no comparison at equal simulations or at equal time.
+
+In the pool as a whole, the final checkpoint ranks first with an Elo rating of \EloFinal{} and the fewest losses.
+The \utttai agent follows at \EloUtttai{} and the legacy checkpoint at \EloLegacy, and the three intervals overlap.
+Most of the gap of \EloGapUtttai{} points comes from games against the five earlier snapshots.
+Against these snapshots the final checkpoint scores \OwnFinalScore\,\%, the \utttai agent \OwnUtttaiScore\,\% and the legacy checkpoint \OwnLegacyScore\,\%.
+Against the five fixed baselines the same three entrants score \FixedFinalScore\,\%, \FixedUtttaiScore\,\% and \FixedLegacyScore\,\%.
+The snapshots were training opponents of the final checkpoint, so the rating favors it.
+The direct matches are the stronger evidence.
+Over all games of the championship, the first player won \FirstWinShare\,\% and the second player \SecondWinShare\,\%.
+The remaining \DrawShare\,\% were drawn.
+
+\subsection{Progress over Training}
+\label{sec:progress}
+
+\begin{figure}[t]
+\centering
+\IfFileExists{figs/fig_elo.pdf}{\includegraphics[width=\linewidth]{fig_elo}}{\phfig{4.5cm}{figs/fig\_elo.pdf from figs/make\_plots\_fig.py}}
+\caption{\textbf{Elo rating over training:} Snapshots of the fresh run and two reference entrants, all rated in the championship of Table~\ref{tab:champ}.
+Bars are 95\,\% intervals of the rating.}
+\label{fig:elo}
+\end{figure}
+
+The Elo rating rises over training, and only its last step exceeds the rating intervals (RQ2).
+The rating grows from \EloIterOne{} at iteration 1000 to \EloIterThree{} at iteration 3000 (Fig.~\ref{fig:elo}).
+Between iterations 3000 and 5000, the snapshots lie within \EloPlateauSpread{} points of each other.
+Up to iteration 5000, the intervals of neighboring snapshots overlap.
+The last thousand iterations add \EloStepLast{} points while the learning rate falls to its final value.
+The interval of the final checkpoint lies above the interval of every earlier snapshot.
+
+A direct match does not confirm this last step.
+The final checkpoint scores \VsIterFiveScore\,\% against the snapshot at iteration 5000, and the verdict is \VerdictIterFive.
+Each snapshot also trained against its predecessors, which favors the later ones in such a pool.
+The pool holds no entrant from before online training, so the gain of the first thousand iterations is not measured.
+A single run cannot show whether the low learning rate caused the last step.
+
+\subsection{Comparison with the Legacy Checkpoint}
+\label{sec:legacy}
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{\textbf{Budget sweep against alpha--beta search at depth \SweepDepth:} Scores of the final and the legacy checkpoint in percent, with 95\,\% intervals.}
+\label{tab:sweep}
+\IfFileExists{generated/table_sweep.tex}{\input{generated/table_sweep}}{\tabletbd[2cm]{generated/table\_sweep.tex is missing, run the analysis script}}
+\tablenote{Final and Legacy name the two checkpoints, and simulations are per move of the checkpoint. Each cell has \GamesPerMatch{} games on the same \PairsPerMatch{} opening pairs. The difference is the final checkpoint minus the legacy checkpoint, resampled per opening pair. \LegacyNote{} The two sweeps ran in separate sessions. The first legacy cell equals a value of Table~\ref{tab:champ} by coincidence.}
+\end{table}
+
+The final checkpoint is \VerdictLegacy{} of the legacy checkpoint in their direct match (RQ3).
+It scores \VsLegacyScore\,\% with \VsLegacyWDL{} in wins, draws and losses.
+The interval runs from \VsLegacyCILo\,\% to \VsLegacyCIHi\,\% and excludes an even match by \VsLegacyMargin{} points.
+This margin is narrow and is not corrected for the number of matches.
+Both networks searched with the same budget in the same session.
+The final checkpoint ran on the GPU and the legacy checkpoint on the CPU, a difference that can change single games, as shown below.
+The legacy lineage scheduled \LegacyGamesFull{} online games against \TrainGames{} in the fresh run, so the result does not come from longer training.
+Table~\ref{tab:setup} names the settings that differ, and this match cannot attribute the result to any one of them.
+
+Against alpha--beta search at depth \SweepDepth, the picture is less clear.
+With \BudgetLow{} simulations the final checkpoint scores \SweepFinalLow\,\% and the legacy checkpoint \SweepLegacyLow\,\% on the same openings (Table~\ref{tab:sweep}).
+The paired difference is \SweepDiffLow{} points with an interval from \SweepDiffLowCILo{} to \SweepDiffLowCIHi.
+The repeated evaluation weakens this result.
+On the same \PairsPerMatch{} opening pairs, the legacy checkpoint scored \ReplayFirstTen\,\% in the second match, and \ReplayPairsChanged{} pairs changed their result.
+Against that second match, the paired difference is \ReplayDiff{} points with an interval from \ReplayDiffCILo{} to \ReplayDiffCIHi.
+The verdict for this contrast is therefore \VerdictSweepReplay.
+Over all \ReplayGames{} games of the second match, the legacy checkpoint scored \ReplayScore\,\%.
+
+The two evaluations of the legacy checkpoint differ in machine and in the device of the network.
+Small numerical differences can change which line the search prefers, and a game then takes another course.
+Results from \PairsPerMatch{} opening pairs carry this variation.
+
+\subsection{Search Budget at Play Time}
+\label{sec:budget}
+
+The score of the final checkpoint is the same at all three budgets of this sweep (RQ4).
+It scores \SweepFinalLow\,\% at each budget (Table~\ref{tab:sweep}).
+The paired gain from \BudgetLow{} to \BudgetMid{} simulations is \BudgetFinalGain{} points, with an interval from \BudgetFinalGainCILo{} to \BudgetFinalGainCIHi.
+The effect of the budget is therefore undetermined for the final checkpoint.
+This score may be a ceiling set by the opponent and the openings, which \PairsPerMatch{} pairs cannot resolve.
+
+Over the same step, the legacy checkpoint gains \BudgetLegacyGain{} points, with an interval from \BudgetLegacyGainCILo{} to \BudgetLegacyGainCIHi.
+Part of this gain may be the evaluation variation of Section~\ref{sec:legacy}, since its second match already scored higher at \BudgetLow{} simulations.
+At \BudgetMid{} and \BudgetHigh{} simulations the two checkpoints are not separated.
+The sweep fixes simulations and depth and is no comparison at equal time.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{\textbf{All pairings of the championship:} Score of the row entrant against the column entrant in percent, over \GamesPerMatch{} games.}
+\label{tab:cross}
+\IfFileExists{generated/table_cross.tex}{\input{generated/table_cross}}{\tabletbd[5cm]{generated/table\_cross.tex is missing, run the analysis script}}
+\tablenote{Column numbers are the ranks of the entrants in Table~\ref{tab:champ}. A dash marks the diagonal. The legacy checkpoint is the entrant of rank 3, and its training differs from the fresh run in several settings at once (Table~\ref{tab:setup}).}
+\end{table*}

@@ -1,0 +1,30 @@
+\section{Limitations}
+\label{sec:limits}
+
+\textbf{One Run per History:} Each of the two histories was trained once.
+The variation between seeds is unknown and may be as large as the difference between the two checkpoints.
+A second seed of the fresh run would cost about \IdleRunHours{} hours of online training on an idle GPU of the same type.
+
+\textbf{Small Matches:} A match of the championship has \PairsPerMatch{} opening pairs, and its interval spans \IntervalWidthMin{} to \IntervalWidthMax{} points unless every game is won.
+A repeated evaluation changed \ReplayPairsChanged{} of \PairsPerMatch{} paired results.
+The order of the snapshots at iterations 3000 to 5000 lies inside this noise.
+Larger matches on one device, each run twice, would settle the three undetermined contrasts.
+
+\textbf{Known Opponents:} Training already includes the \utttai agent, alpha--beta search, OpenSpiel and the snapshots of the run.
+A quarter of the training games are played against the released network of the \utttai agent, so \sys is not trained by self play alone.
+No result here measures play against an opponent family that the learner never met.
+
+\textbf{Unequal Compute:} The entrants differ in algorithm and budget, and no match equalizes time or operations.
+Simulations of \sys, simulations of the \utttai agent and rollouts of OpenSpiel are not the same unit.
+No match against the \utttai agent at equal simulations exists.
+
+\textbf{No Ablations:} We did not isolate the effects of \net, the opponent quotas, loss review, the action value loss and the schedule.
+The comparison with the legacy checkpoint changes several of these settings at once.
+
+\textbf{Value Loss:} The rise of the state value error in the second half of the run is unexplained.
+A fixed set of held out positions, scored at every snapshot, would settle the question.
+
+\textbf{Records:} No record explains the stop after iteration \SegOneIters.
+The pretraining data of the legacy lineage is not documented, and the metrics of some of its segments are not preserved.
+
+\textbf{Scope:} The study covers one variant of one game, one network size and one training budget.
