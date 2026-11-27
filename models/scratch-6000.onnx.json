@@ -1,0 +1,15 @@
+{
+  "source_checkpoint": "runs/scratch-online-r2/model-6000.pt",
+  "source_sha256": "fb4c810edc719a94a2103f19d53d43eb97fc647d8c8201d086afd74b308b04f3",
+  "iteration": 6000,
+  "arch": "unet",
+  "opset": 18,
+  "torch_version": "2.14.0+cu130",
+  "exported_at": "2026-10-06T13:18:10.960851+00:00",
+  "parity": {
+    "positions": 512,
+    "tolerance": 0.0001,
+    "max_logit_abs_diff": 1.8596649169921875e-05,
+    "max_value_abs_diff": 2.7865171432495117e-06
+  }
+}

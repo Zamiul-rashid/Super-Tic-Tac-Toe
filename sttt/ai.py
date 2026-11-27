@@ -211,7 +211,7 @@ def snapshot_iteration(path):
         return None
 
 
-def prune_snapshots(output, iteration, window=500, keep=10):
+def prune_snapshots(output, iteration, window=500, keep=10, pin_every=0):
     """Delete model-*.pt snapshots outside the retention policy.
 
     Two independent caps, both applied: drop anything older than `window`
@@ -221,7 +221,10 @@ def prune_snapshots(output, iteration, window=500, keep=10):
     checkpoint-window; an unaligned --eval-every adds extra snapshots.
 
     best.pt and latest.pt are never matched, so a pinned best and the resume
-    point always survive. Returns the deleted paths.
+    point always survive. `pin_every` N > 0 also exempts every snapshot whose
+    iteration is a multiple of N: the milestones a benchmark was run on are the
+    audit trail for its numbers, and at ~6 MB each they are cheap to keep.
+    Returns the deleted paths.
     """
     output = Path(output)
     snapshots = []
@@ -230,6 +233,8 @@ def prune_snapshots(output, iteration, window=500, keep=10):
         if found is not None:
             snapshots.append((found, path))
     snapshots.sort()
+    if pin_every and pin_every > 0:
+        snapshots = [(found, path) for found, path in snapshots if found % pin_every]
     doomed = set()
     if window and window > 0:
         cutoff = iteration - window
@@ -560,7 +565,8 @@ def _train_loop(args, model, saved, arch, optimizer, replay, output, rng, device
             snapshot.with_suffix('.tmp').replace(snapshot)
             prune_snapshots(output, iteration,
                             window=getattr(args, 'keep_checkpoint_window', 500),
-                            keep=getattr(args, 'keep_checkpoints', 10))
+                            keep=getattr(args, 'keep_checkpoints', 10),
+                            pin_every=getattr(args, 'pin_every', 0))
         stage_timer.add('checkpoint_write', time.monotonic() - checkpoint_started)
         report = {'iteration': iteration, 'positions': len(replay), 'loss': float(np.mean(losses)),
                   'q_loss': float(np.mean(q_losses)) if q_losses else None,
@@ -987,6 +993,9 @@ def main():
                    help='Keep at most the N most recent model-*.pt snapshots; 0 disables. '
                         'Applied together with --keep-checkpoint-window; best.pt and '
                         'latest.pt are never pruned')
+    t.add_argument('--pin-every', type=int, default=0,
+                   help='Never prune model-*.pt snapshots whose iteration is a multiple of N '
+                        '(milestones for benchmarks); 0 pins nothing')
     t.add_argument('--eval-every', type=int, default=0, help='Evaluate every N iterations; 0 disables')
     t.add_argument('--eval-games', type=positive, default=20)
     t.add_argument('--eval-simulations', type=positive, default=512)

@@ -57,7 +57,7 @@ class OnnxEvaluator:
 
     @classmethod
     def from_env(cls):
-        return cls(os.environ.get("STTT_WEB_MODEL", "models/model-6000.onnx"),
+        return cls(os.environ.get("STTT_WEB_MODEL", "models/scratch-6000.onnx"),
                    threads=os.environ.get("STTT_WEB_THREADS", 4))
 
     def evaluate_many(self, states):

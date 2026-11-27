@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "kind": "search-budget-sweep",
+  "run_id": "a00b19fc3a9640d29bc0fe7c4d12c0a9",
+  "created_at": "2026-09-18T15:04:27.750266+00:00",
+  "status": "completed",
+  "checkpoints": {
+    "candidate": {
+      "path": "/home/mt/Zami/Super-Tic-Tac-Toe/runs/d10-sweep-6000/budget_sweep/evaluation-inputs/candidate/model-6000.pt",
+      "sha256": "e943b3ba6b5e2bd843e0a2552b59decfc1bfc36a174a370d893b00781f2e97a7",
+      "sha8": "e943b3ba",
+      "iteration": 6000,
+      "arch": "unet"
+    }
+  },
+  "config": {
+    "budgets": [
+      512,
+      1024,
+      2000
+    ],
+    "games_per_budget": 20,
+    "opening_plies": 2,
+    "backend": "cpp",
+    "device": "cuda",
+    "leaf_batch": 16,
+    "opponent": "cpp-alphabeta:10:50000000",
+    "opponent_depth": 10,
+    "opponent_nodes": 50000000,
+    "opening_seed": 4242,
+    "checkpoint_source": "runs/unet-pipeline-phase3c-reanalyse/model-6000.pt",
+    "equal_time_comparison": false
+  },
+  "seeds": {
+    "openings": 4242,
+    "bootstrap": 4243
+  },
+  "argv": [
+    "scripts/evaluation_suite.py",
+    "--checkpoint",
+    "runs/unet-pipeline-phase3c-reanalyse/model-6000.pt",
+    "--output",
+    "runs/d10-sweep-6000",
+    "--championship-games",
+    "20",
+    "--simulations",
+    "512",
+    "--budgets",
+    "512",
+    "1024",
+    "2000",
+    "--games",
+    "20",
+    "--opponent-depth",
+    "10",
+    "--opponent-nodes",
+    "50000000",
+    "--backend",
+    "cpp",
+    "--device",
+    "cuda",
+    "--leaf-batch",
+    "16",
+    "--seed",
+    "4242",
+    "--skip-championship"
+  ],
+  "environment": {
+    "python": "3.14.6",
+    "executable": "/home/mt/miniconda3/envs/sttt/bin/python",
+    "torch": "2.14.0+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "native": {
+      "available": true,
+      "path": "/home/mt/Zami/Super-Tic-Tac-Toe/cpp/sttt_cpp.cpython-314-x86_64-linux-gnu.so",
+      "version": "0.9.0",
+      "build_id": "20260918084249_63a72ea",
+      "source_revision": "63a72ea"
+    }
+  },
+  "summary": {
+    "budgets": {
+      "512": {
+        "entrant": "ckpt-iter6000-e943b3ba-s512",
+        "simulations": 512,
+        "precision": "torch.float32",
+        "elapsed_seconds": 223.135,
+        "seconds_per_game": 11.1568,
+        "score_rate": 0.675,
+        "ci_low": 0.525,
+        "ci_high": 0.825,
+        "confidence": 0.95,
+        "pairs": 10,
+        "games": 20,
+        "iterations": 10000,
+        "seed": 4243
+      },
+      "1024": {
+        "entrant": "ckpt-iter6000-e943b3ba-s1024",
+        "simulations": 1024,
+        "precision": "torch.float32",
+        "elapsed_seconds": 335.131,
+        "seconds_per_game": 16.7566,
+        "score_rate": 0.9,
+        "ci_low": 0.8,
+        "ci_high": 1.0,
+        "confidence": 0.95,
+        "pairs": 10,
+        "games": 20,
+        "iterations": 10000,
+        "seed": 4243
+      },
+      "2000": {
+        "entrant": "ckpt-iter6000-e943b3ba-s2000",
+        "simulations": 2000,
+        "precision": "torch.float32",
+        "elapsed_seconds": 531.266,
+        "seconds_per_game": 26.5633,
+        "score_rate": 0.9,
+        "ci_low": 0.825,
+        "ci_high": 0.975,
+        "confidence": 0.95,
+        "pairs": 10,
+        "games": 20,
+        "iterations": 10000,
+        "seed": 4243
+      }
+    },
+    "comparisons": {
+      "512->1024": {
+        "subject": "ckpt-iter6000-e943b3ba-s512",
+        "subject_b": "ckpt-iter6000-e943b3ba-s1024",
+        "difference": 0.225,
+        "score_rate_a": 0.675,
+        "score_rate_b": 0.9,
+        "ci_low": 0.075,
+        "ci_high": 0.4,
+        "confidence": 0.95,
+        "pairs": 10,
+        "games": 40,
+        "iterations": 10000,
+        "seed": 4243
+      },
+      "512->2000": {
+        "subject": "ckpt-iter6000-e943b3ba-s512",
+        "subject_b": "ckpt-iter6000-e943b3ba-s2000",
+        "difference": 0.225,
+        "score_rate_a": 0.675,
+        "score_rate_b": 0.9,
+        "ci_low": 0.05,
+        "ci_high": 0.4,
+        "confidence": 0.95,
+        "pairs": 10,
+        "games": 40,
+        "iterations": 10000,
+        "seed": 4243
+      }
+    }
+  }
+}

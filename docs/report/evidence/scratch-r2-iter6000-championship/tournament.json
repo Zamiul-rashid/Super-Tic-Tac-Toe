@@ -1,0 +1,1035 @@
+{
+  "participants": [
+    "ckpt-iter6000-fb4c810e-s512",
+    "cpp-alphabeta-d6",
+    "cpp-alphabeta-d4",
+    "tactical",
+    "threat-block",
+    "openspiel-mcts-100",
+    "utttai-128",
+    "ckpt-iter6000",
+    "ckpt-iter1000",
+    "ckpt-iter2000",
+    "ckpt-iter3000",
+    "ckpt-iter4000",
+    "ckpt-iter5000"
+  ],
+  "games_per_matchup": 20,
+  "total_games": 1560,
+  "elapsed_seconds": 3591.14,
+  "side_stats": {
+    "x_wins": 685,
+    "o_wins": 593,
+    "draws": 282,
+    "total_games": 1560,
+    "x_win_rate": 0.4391025641025641,
+    "o_win_rate": 0.3801282051282051,
+    "draw_rate": 0.18076923076923077
+  },
+  "anchor": "cpp-alphabeta-d4",
+  "ratings": {
+    "ckpt-iter6000-fb4c810e-s512": {
+      "elo": 2489.04,
+      "elo_ci95": 73.49,
+      "glicko2": 1828.04,
+      "glicko2_rd": 33.37,
+      "wins": 168,
+      "draws": 57,
+      "losses": 15,
+      "games": 240
+    },
+    "cpp-alphabeta-d6": {
+      "elo": 1771.9,
+      "elo_ci95": 85.43,
+      "glicko2": 1345.63,
+      "glicko2_rd": 33.37,
+      "wins": 73,
+      "draws": 22,
+      "losses": 145,
+      "games": 240
+    },
+    "cpp-alphabeta-d4": {
+      "elo": 1500.0,
+      "elo_ci95": 97.86,
+      "glicko2": 1232.0,
+      "glicko2_rd": 33.37,
+      "wins": 43,
+      "draws": 29,
+      "losses": 168,
+      "games": 240
+    },
+    "tactical": {
+      "elo": 1306.85,
+      "elo_ci95": 106.26,
+      "glicko2": 1152.67,
+      "glicko2_rd": 33.37,
+      "wins": 27,
+      "draws": 24,
+      "losses": 189,
+      "games": 240
+    },
+    "threat-block": {
+      "elo": 1062.1,
+      "elo_ci95": 122.49,
+      "glicko2": 1058.33,
+      "glicko2_rd": 33.37,
+      "wins": 7,
+      "draws": 20,
+      "losses": 213,
+      "games": 240
+    },
+    "openspiel-mcts-100": {
+      "elo": 1110.4,
+      "elo_ci95": 118.33,
+      "glicko2": 1075.48,
+      "glicko2_rd": 33.37,
+      "wins": 13,
+      "draws": 16,
+      "losses": 211,
+      "games": 240
+    },
+    "utttai-128": {
+      "elo": 2384.64,
+      "elo_ci95": 69.31,
+      "glicko2": 1748.71,
+      "glicko2_rd": 33.37,
+      "wins": 140,
+      "draws": 76,
+      "losses": 24,
+      "games": 240
+    },
+    "ckpt-iter6000": {
+      "elo": 2381.96,
+      "elo_ci95": 69.24,
+      "glicko2": 1746.56,
+      "glicko2_rd": 33.37,
+      "wins": 148,
+      "draws": 59,
+      "losses": 33,
+      "games": 240
+    },
+    "ckpt-iter1000": {
+      "elo": 2185.75,
+      "elo_ci95": 68.58,
+      "glicko2": 1587.91,
+      "glicko2_rd": 33.37,
+      "wins": 115,
+      "draws": 51,
+      "losses": 74,
+      "games": 240
+    },
+    "ckpt-iter2000": {
+      "elo": 2250.74,
+      "elo_ci95": 67.93,
+      "glicko2": 1639.36,
+      "glicko2_rd": 33.37,
+      "wins": 127,
+      "draws": 51,
+      "losses": 62,
+      "games": 240
+    },
+    "ckpt-iter3000": {
+      "elo": 2305.79,
+      "elo_ci95": 68.03,
+      "glicko2": 1684.39,
+      "glicko2_rd": 33.37,
+      "wins": 137,
+      "draws": 52,
+      "losses": 51,
+      "games": 240
+    },
+    "ckpt-iter4000": {
+      "elo": 2329.26,
+      "elo_ci95": 68.26,
+      "glicko2": 1703.68,
+      "glicko2_rd": 33.37,
+      "wins": 142,
+      "draws": 51,
+      "losses": 47,
+      "games": 240
+    },
+    "ckpt-iter5000": {
+      "elo": 2321.44,
+      "elo_ci95": 68.17,
+      "glicko2": 1697.25,
+      "glicko2_rd": 33.37,
+      "wins": 138,
+      "draws": 56,
+      "losses": 46,
+      "games": 240
+    }
+  },
+  "matrix": {
+    "ckpt-iter6000-fb4c810e-s512": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 17,
+        "draws": 2,
+        "losses": 1
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 6,
+        "draws": 10,
+        "losses": 4
+      },
+      "ckpt-iter6000": {
+        "wins": 9,
+        "draws": 9,
+        "losses": 2
+      },
+      "ckpt-iter1000": {
+        "wins": 13,
+        "draws": 5,
+        "losses": 2
+      },
+      "ckpt-iter2000": {
+        "wins": 14,
+        "draws": 6,
+        "losses": 0
+      },
+      "ckpt-iter3000": {
+        "wins": 12,
+        "draws": 6,
+        "losses": 2
+      },
+      "ckpt-iter4000": {
+        "wins": 10,
+        "draws": 8,
+        "losses": 2
+      },
+      "ckpt-iter5000": {
+        "wins": 7,
+        "draws": 11,
+        "losses": 2
+      }
+    },
+    "cpp-alphabeta-d6": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 1,
+        "draws": 2,
+        "losses": 17
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 12,
+        "draws": 6,
+        "losses": 2
+      },
+      "tactical": {
+        "wins": 15,
+        "draws": 4,
+        "losses": 1
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 18,
+        "draws": 1,
+        "losses": 1
+      },
+      "utttai-128": {
+        "wins": 0,
+        "draws": 1,
+        "losses": 19
+      },
+      "ckpt-iter6000": {
+        "wins": 0,
+        "draws": 1,
+        "losses": 19
+      },
+      "ckpt-iter1000": {
+        "wins": 3,
+        "draws": 0,
+        "losses": 17
+      },
+      "ckpt-iter2000": {
+        "wins": 1,
+        "draws": 2,
+        "losses": 17
+      },
+      "ckpt-iter3000": {
+        "wins": 1,
+        "draws": 3,
+        "losses": 16
+      },
+      "ckpt-iter4000": {
+        "wins": 1,
+        "draws": 1,
+        "losses": 18
+      },
+      "ckpt-iter5000": {
+        "wins": 1,
+        "draws": 1,
+        "losses": 18
+      }
+    },
+    "cpp-alphabeta-d4": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 2,
+        "draws": 6,
+        "losses": 12
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 12,
+        "draws": 6,
+        "losses": 2
+      },
+      "threat-block": {
+        "wins": 14,
+        "draws": 5,
+        "losses": 1
+      },
+      "openspiel-mcts-100": {
+        "wins": 15,
+        "draws": 4,
+        "losses": 1
+      },
+      "utttai-128": {
+        "wins": 0,
+        "draws": 1,
+        "losses": 19
+      },
+      "ckpt-iter6000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter1000": {
+        "wins": 0,
+        "draws": 4,
+        "losses": 16
+      },
+      "ckpt-iter2000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter3000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter4000": {
+        "wins": 0,
+        "draws": 2,
+        "losses": 18
+      },
+      "ckpt-iter5000": {
+        "wins": 0,
+        "draws": 1,
+        "losses": 19
+      }
+    },
+    "tactical": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 1,
+        "draws": 4,
+        "losses": 15
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 2,
+        "draws": 6,
+        "losses": 12
+      },
+      "tactical": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 11,
+        "draws": 9,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 13,
+        "draws": 4,
+        "losses": 3
+      },
+      "utttai-128": {
+        "wins": 0,
+        "draws": 1,
+        "losses": 19
+      },
+      "ckpt-iter6000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter1000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter2000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter3000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter4000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter5000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      }
+    },
+    "threat-block": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 1,
+        "draws": 5,
+        "losses": 14
+      },
+      "tactical": {
+        "wins": 0,
+        "draws": 9,
+        "losses": 11
+      },
+      "threat-block": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 6,
+        "draws": 6,
+        "losses": 8
+      },
+      "utttai-128": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter6000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter1000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter2000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter3000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter4000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter5000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      }
+    },
+    "openspiel-mcts-100": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 1,
+        "draws": 1,
+        "losses": 18
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 1,
+        "draws": 4,
+        "losses": 15
+      },
+      "tactical": {
+        "wins": 3,
+        "draws": 4,
+        "losses": 13
+      },
+      "threat-block": {
+        "wins": 8,
+        "draws": 6,
+        "losses": 6
+      },
+      "openspiel-mcts-100": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter6000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter1000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter2000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter3000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter4000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 20
+      },
+      "ckpt-iter5000": {
+        "wins": 0,
+        "draws": 1,
+        "losses": 19
+      }
+    },
+    "utttai-128": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 4,
+        "draws": 10,
+        "losses": 6
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 19,
+        "draws": 1,
+        "losses": 0
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 19,
+        "draws": 1,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 19,
+        "draws": 1,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "ckpt-iter6000": {
+        "wins": 4,
+        "draws": 12,
+        "losses": 4
+      },
+      "ckpt-iter1000": {
+        "wins": 10,
+        "draws": 8,
+        "losses": 2
+      },
+      "ckpt-iter2000": {
+        "wins": 5,
+        "draws": 13,
+        "losses": 2
+      },
+      "ckpt-iter3000": {
+        "wins": 7,
+        "draws": 10,
+        "losses": 3
+      },
+      "ckpt-iter4000": {
+        "wins": 7,
+        "draws": 7,
+        "losses": 6
+      },
+      "ckpt-iter5000": {
+        "wins": 6,
+        "draws": 13,
+        "losses": 1
+      }
+    },
+    "ckpt-iter6000": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 2,
+        "draws": 9,
+        "losses": 9
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 19,
+        "draws": 1,
+        "losses": 0
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 4,
+        "draws": 12,
+        "losses": 4
+      },
+      "ckpt-iter6000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "ckpt-iter1000": {
+        "wins": 9,
+        "draws": 9,
+        "losses": 2
+      },
+      "ckpt-iter2000": {
+        "wins": 13,
+        "draws": 7,
+        "losses": 0
+      },
+      "ckpt-iter3000": {
+        "wins": 7,
+        "draws": 6,
+        "losses": 7
+      },
+      "ckpt-iter4000": {
+        "wins": 5,
+        "draws": 8,
+        "losses": 7
+      },
+      "ckpt-iter5000": {
+        "wins": 9,
+        "draws": 7,
+        "losses": 4
+      }
+    },
+    "ckpt-iter1000": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 2,
+        "draws": 5,
+        "losses": 13
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 17,
+        "draws": 0,
+        "losses": 3
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 16,
+        "draws": 4,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 2,
+        "draws": 8,
+        "losses": 10
+      },
+      "ckpt-iter6000": {
+        "wins": 2,
+        "draws": 9,
+        "losses": 9
+      },
+      "ckpt-iter1000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "ckpt-iter2000": {
+        "wins": 4,
+        "draws": 7,
+        "losses": 9
+      },
+      "ckpt-iter3000": {
+        "wins": 4,
+        "draws": 7,
+        "losses": 9
+      },
+      "ckpt-iter4000": {
+        "wins": 4,
+        "draws": 7,
+        "losses": 9
+      },
+      "ckpt-iter5000": {
+        "wins": 4,
+        "draws": 4,
+        "losses": 12
+      }
+    },
+    "ckpt-iter2000": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 0,
+        "draws": 6,
+        "losses": 14
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 17,
+        "draws": 2,
+        "losses": 1
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 2,
+        "draws": 13,
+        "losses": 5
+      },
+      "ckpt-iter6000": {
+        "wins": 0,
+        "draws": 7,
+        "losses": 13
+      },
+      "ckpt-iter1000": {
+        "wins": 9,
+        "draws": 7,
+        "losses": 4
+      },
+      "ckpt-iter2000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "ckpt-iter3000": {
+        "wins": 7,
+        "draws": 6,
+        "losses": 7
+      },
+      "ckpt-iter4000": {
+        "wins": 7,
+        "draws": 5,
+        "losses": 8
+      },
+      "ckpt-iter5000": {
+        "wins": 5,
+        "draws": 5,
+        "losses": 10
+      }
+    },
+    "ckpt-iter3000": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 2,
+        "draws": 6,
+        "losses": 12
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 16,
+        "draws": 3,
+        "losses": 1
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 3,
+        "draws": 10,
+        "losses": 7
+      },
+      "ckpt-iter6000": {
+        "wins": 7,
+        "draws": 6,
+        "losses": 7
+      },
+      "ckpt-iter1000": {
+        "wins": 9,
+        "draws": 7,
+        "losses": 4
+      },
+      "ckpt-iter2000": {
+        "wins": 7,
+        "draws": 6,
+        "losses": 7
+      },
+      "ckpt-iter3000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "ckpt-iter4000": {
+        "wins": 7,
+        "draws": 7,
+        "losses": 6
+      },
+      "ckpt-iter5000": {
+        "wins": 6,
+        "draws": 7,
+        "losses": 7
+      }
+    },
+    "ckpt-iter4000": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 2,
+        "draws": 8,
+        "losses": 10
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 18,
+        "draws": 1,
+        "losses": 1
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 18,
+        "draws": 2,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 6,
+        "draws": 7,
+        "losses": 7
+      },
+      "ckpt-iter6000": {
+        "wins": 7,
+        "draws": 8,
+        "losses": 5
+      },
+      "ckpt-iter1000": {
+        "wins": 9,
+        "draws": 7,
+        "losses": 4
+      },
+      "ckpt-iter2000": {
+        "wins": 8,
+        "draws": 5,
+        "losses": 7
+      },
+      "ckpt-iter3000": {
+        "wins": 6,
+        "draws": 7,
+        "losses": 7
+      },
+      "ckpt-iter4000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      },
+      "ckpt-iter5000": {
+        "wins": 8,
+        "draws": 6,
+        "losses": 6
+      }
+    },
+    "ckpt-iter5000": {
+      "ckpt-iter6000-fb4c810e-s512": {
+        "wins": 2,
+        "draws": 11,
+        "losses": 7
+      },
+      "cpp-alphabeta-d6": {
+        "wins": 18,
+        "draws": 1,
+        "losses": 1
+      },
+      "cpp-alphabeta-d4": {
+        "wins": 19,
+        "draws": 1,
+        "losses": 0
+      },
+      "tactical": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "threat-block": {
+        "wins": 20,
+        "draws": 0,
+        "losses": 0
+      },
+      "openspiel-mcts-100": {
+        "wins": 19,
+        "draws": 1,
+        "losses": 0
+      },
+      "utttai-128": {
+        "wins": 1,
+        "draws": 13,
+        "losses": 6
+      },
+      "ckpt-iter6000": {
+        "wins": 4,
+        "draws": 7,
+        "losses": 9
+      },
+      "ckpt-iter1000": {
+        "wins": 12,
+        "draws": 4,
+        "losses": 4
+      },
+      "ckpt-iter2000": {
+        "wins": 10,
+        "draws": 5,
+        "losses": 5
+      },
+      "ckpt-iter3000": {
+        "wins": 7,
+        "draws": 7,
+        "losses": 6
+      },
+      "ckpt-iter4000": {
+        "wins": 6,
+        "draws": 6,
+        "losses": 8
+      },
+      "ckpt-iter5000": {
+        "wins": 0,
+        "draws": 0,
+        "losses": 0
+      }
+    }
+  }
+}

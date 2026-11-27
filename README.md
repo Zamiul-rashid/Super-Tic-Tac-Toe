@@ -59,7 +59,7 @@ Pass these with `-e` to `docker run`, or under `environment:` in compose.
 | `STTT_WEB_THREADS` | `4` | Inference threads. **Set this** — left unset, ONNX Runtime takes every core. |
 | `STTT_WEB_MAX_SESSIONS` | `8` | Games in progress before new ones are refused. |
 | `STTT_WEB_SESSION_TTL` | `1800` | Seconds an idle game is kept. |
-| `STTT_WEB_MODEL` | built-in `model-6000.onnx` | A different network to play (mount it; see [docs/web.md](docs/web.md)). |
+| `STTT_WEB_MODEL` | built-in `scratch-6000.onnx` | A different network to play (mount it; see [docs/web.md](docs/web.md)). |
 
 ### How strong is it?
 

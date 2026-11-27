@@ -24,6 +24,9 @@ Common options:
   --lr-min FLOAT                Default: 0.00001
   --lr-horizon N                Cosine horizon; default: $LR_HORIZON or iterations
   --max-iterations N            Optional cumulative stopping iteration
+  --pin-every N                 Never prune snapshots at multiples of N; default: 0 (none)
+  --eval-opponent-depth N       AlphaBeta depth for --eval-every benchmarks; default: 4
+  --eval-opponent-nodes N       AlphaBeta node budget for them; default: 50000
   --games N                     Games per iteration; default: 16
   --simulations N               Learner simulations per move; default: 512
   --fp16 | --no-fp16            Default: enabled
@@ -66,6 +69,9 @@ BUFFER=200000
 SAVE_EVERY=50
 KEEP_CHECKPOINT_WINDOW=500
 KEEP_CHECKPOINTS=10
+PIN_EVERY=0
+EVAL_OPPONENT_DEPTH=4
+EVAL_OPPONENT_NODES=50000
 EVAL_EVERY=300
 EVAL_GAMES=20
 EVAL_SIMULATIONS=512
@@ -115,6 +121,9 @@ while [[ $# -gt 0 ]]; do
     --save-every) SAVE_EVERY=${2:?missing value for --save-every}; shift 2 ;;
     --keep-checkpoint-window) KEEP_CHECKPOINT_WINDOW=${2:?missing value for --keep-checkpoint-window}; shift 2 ;;
     --keep-checkpoints) KEEP_CHECKPOINTS=${2:?missing value for --keep-checkpoints}; shift 2 ;;
+    --pin-every) PIN_EVERY=${2:?missing value for --pin-every}; shift 2 ;;
+    --eval-opponent-depth) EVAL_OPPONENT_DEPTH=${2:?missing value for --eval-opponent-depth}; shift 2 ;;
+    --eval-opponent-nodes) EVAL_OPPONENT_NODES=${2:?missing value for --eval-opponent-nodes}; shift 2 ;;
     --eval-every) EVAL_EVERY=${2:?missing value for --eval-every}; shift 2 ;;
     --eval-games) EVAL_GAMES=${2:?missing value for --eval-games}; shift 2 ;;
     --eval-simulations) EVAL_SIMULATIONS=${2:?missing value for --eval-simulations}; shift 2 ;;
@@ -191,6 +200,9 @@ COMMAND=(
   --eval-every "$EVAL_EVERY"
   --eval-games "$EVAL_GAMES"
   --eval-simulations "$EVAL_SIMULATIONS"
+  --eval-opponent-depth "$EVAL_OPPONENT_DEPTH"
+  --eval-opponent-nodes "$EVAL_OPPONENT_NODES"
+  --pin-every "$PIN_EVERY"
   --seed "$SEED"
 )
 
