@@ -1,0 +1,13 @@
+\begin{abstract}
+AlphaZero style agents learn a board game from their own search, but training them is costly.
+A small run also leaves few evaluation games, so its measured strength is uncertain.
+We present \sys, an agent for Ultimate Tic-Tac-Toe that is trained from random weights on one workstation with one GPU.
+Its network computes features at two scales, the cells and the nine local boards.
+After pretraining on games of a search without a network, it trains against a fixed mix of opponents that includes the open source \utttai agent.
+Lost games are searched a second time.
+After \TrainHoursRound{} hours of online training, the final checkpoint scores at least \FixedMinScore\,\% against each of five search and heuristic baselines.
+It is narrowly ahead of the last checkpoint of our earlier, repeatedly resumed training lineage with a score of \VsLegacyScore\,\%.
+Its match against the \utttai agent, at unequal search budgets, is undetermined.
+Each championship match has ten openings played from both seats, and repeating one evaluation changed two of ten results.
+Finer rankings therefore need larger matches.
+\end{abstract}

@@ -1,0 +1,109 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+The experiments address four research questions.
+RQ1 concerns the strength of the final checkpoint against fixed baselines and against the \utttai agent.
+RQ2 concerns the growth of strength during the run.
+RQ3 compares the final checkpoint with the last checkpoint of an earlier lineage.
+RQ4 concerns the effect of a larger search budget at play time.
+
+\subsection{Training Run}
+\label{sec:run}
+
+The run starts from random weights.
+One version of the code is used throughout.
+It runs on one workstation with an \HostCpu{} processor and one \HostGpu{} with \HostGpuMem\,GB of memory.
+We call it the \emph{fresh run} and its last checkpoint the \emph{final checkpoint}.
+
+\textbf{Pretraining:} A tree search without a network first played \PretrainGames{} games, about half of them against alpha--beta search at depths \PretrainDepthLo{} to \PretrainDepthHi.
+Generating these games took about \PretrainGenMinutes{} minutes.
+These games hold \PretrainPositionsAll{} positions with visit counts and outcomes.
+\net was fitted to a random sample of \PretrainPositions{} positions for \PretrainEpochs{} epochs, which took \PretrainMinutes{} minutes.
+The holdout consists of \PretrainHoldout\,\% of the games, so no game contributes positions to both sides of the split.
+The policy loss on the holdout fell from \PreHoldPolicyFirst{} after the first epoch to \PreHoldPolicyLast{} after the last.
+
+\textbf{Online Training:} The run then played \TrainIters{} iterations of \GamesPerIter{} games, a total of \TrainGames{} games, with \TrainSims{} simulations per move.
+Training ran in two segments.
+For a reason that its log does not record, the first segment ended after iteration \SegOneIters.
+The second segment resumed from the full checkpoint.
+The learning rate started at $\LrStart$ with a cosine decay planned to end at iteration \LrFirstHorizon.
+From the rate reached at the resume, $\LrResume$, a new cosine decay ends at $\LrEnd$ in the last iteration.
+With \SegOneWorkers{} workers, the first segment shared the GPU with unrelated jobs.
+Its successor used \SegTwoWorkers{} workers on an idle GPU.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{\textbf{Two training histories:} The fresh run of this paper and the earlier legacy lineage.}
+\label{tab:setup}
+\IfFileExists{generated/table_setup.tex}{\input{generated/table_setup}}{\tabletbd[3cm]{generated/table\_setup.tex is missing, run the analysis script}}
+\tablenote{Both histories use \net, the quotas of Table~\ref{tab:population} and the loss of Eq.~\eqref{eq:loss}. The search fix corrects an error in the batched search that affected early legacy training.}
+\end{table}
+
+\textbf{Legacy Lineage:} Before this run, the same code base had produced a network through a longer history, the \emph{legacy lineage}.
+Table~\ref{tab:setup} lists how the two histories differ.
+The legacy lineage was trained in at least \LegacySegments{} segments while the code changed.
+It used loss review only in its last segment, and its early segments ran a batched search with an error that was fixed later.
+That error could end a search early, because repeated backups of one proven leaf used up the simulation budget.
+We call its last checkpoint the \emph{legacy checkpoint}.
+A comparison of the two checkpoints compares two complete histories and isolates no single difference.
+
+\subsection{Evaluations}
+\label{sec:evals}
+
+All evaluations use frozen checkpoints.
+The championship and the sweep of the final checkpoint ran on the idle training machine after the run had ended.
+Every network of ours searches with \EvalSims{} simulations per move and leaf batches of \EvalLeafBatch, unless a budget is stated.
+In evaluation the search adds no noise and plays the most visited move.
+
+\textbf{Championship:} A round robin of \NEntrants{} entrants with \GamesPerMatch{} games per pairing gives \ChampGames{} games.
+The entrants are the final checkpoint, the five snapshots at iterations 1000 to 5000 and the legacy checkpoint.
+The \utttai agent and five \emph{baselines} that use no network complete the pool.
+This agent runs its own search code and its released network with \UtttaiSims{} simulations per move.
+The baselines are alpha--beta search at depths 6 and 4, the tactical bot, the threat blocker and the tree search of OpenSpiel.
+OpenSpiel searches with random rollouts and \OpenSpielSims{} simulations per decision.
+Alpha--beta search is capped at \ABNodeCap{} nodes per move.
+At its depth limit it scores a position by a hand written count of open lines on the local boards and the macro board.
+The final checkpoint ran its network on the GPU and the six other checkpoints ran theirs on the CPU.
+Each pairing draws its own openings from one base seed, and the whole championship took \ChampMinutes{} minutes.
+
+\textbf{Budget Sweep:} The final checkpoint played alpha--beta search at depth \SweepDepth{} with \BudgetLow, \BudgetMid{} and \BudgetHigh{} simulations per move.
+Each budget has \GamesPerMatch{} games on the same \PairsPerMatch{} opening pairs.
+The legacy checkpoint played the same sweep on the same openings in a separate session.
+Both sweeps ran the network on the GPU.
+
+\textbf{Repeated Evaluation:} A second match of the legacy checkpoint against alpha--beta search at depth \SweepDepth{} exists from another machine.
+It has \ReplayGames{} games with the network on the CPU, and its first \PairsPerMatch{} opening pairs equal those of the sweep.
+These shared pairs measure how much a repeated evaluation of one checkpoint varies.
+
+\textbf{Training Overlap:} Every opponent family of these evaluations also appears in training, at the same budget or at another one.
+The results therefore describe play against known opponent families, and they do not measure transfer to unseen ones.
+
+\subsection{Pairing and Statistics}
+\label{sec:stats}
+
+Each game starts from two random opening plies.
+Every opening is played twice with the seats exchanged, and the two games form one \emph{opening pair}.
+With $W$ wins, $D$ draws and $L$ losses, the score of a player is
+\begin{equation}
+S = \frac{W + D/2}{W + D + L},
+\label{eq:score}
+\end{equation}
+reported in percent.
+
+Intervals come from a percentile bootstrap over opening pairs \cite{efron1979bootstrap}.
+The mean score of each pair is resampled with replacement \BootstrapResamples{} times, and the reported interval covers 95\,\% of the resampled means.
+The two games of a pair are thus never treated as independent.
+A match of \GamesPerMatch{} games has only \PairsPerMatch{} pairs, so its interval is wide.
+
+Every match receives one of three verdicts.
+A player is \emph{ahead} when the interval of its score lies strictly above 50\,\% and \emph{behind} when it lies strictly below.
+The match is \emph{undetermined} otherwise, which is no claim that the two players are equal.
+For two checkpoints on shared openings, the difference per pair is resampled, and the same verdicts refer to zero.
+The intervals are not corrected for the number of matches.
+
+Elo ratings are fitted to all games of a pool with a Bradley--Terry model that includes draws \cite{hunter2004mm}.
+The fit uses a Gaussian prior with a standard deviation of \EloPriorSd{} points.
+Rating intervals come from the curvature of the fitted likelihood.
+All ratings are then shifted so that alpha--beta search at depth 4 sits at \EloAnchor, which is why this anchor keeps an interval.
+A rating describes one pool with its budgets and openings.
+It does not transfer to another pool.

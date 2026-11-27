@@ -1,5 +1,16 @@
+% refs.bib: one file for the paper. Every entry was checked against the publisher record, the arXiv
+% record or the project page on 2026-11-27. The checked keys are listed in lit/refs_ok.txt and every
+% correction is recorded in lit/bib_mismatches.md. Full author lists stay here. The control entry
+% below lets the IEEEtran style shorten long lists.
+
+@IEEEtranBSTCTL{IEEEexample:BSTcontrol,
+  CTLuse_forced_etal       = "yes",
+  CTLmax_names_forced_etal = "6",
+  CTLnames_show_etal       = "1"
+}
+
 @article{silver2016alphago,
-  author  = {Silver, David and Huang, Aja and Maddison, Chris J. and others},
+  author  = {Silver, David and Huang, Aja and Maddison, Chris J. and Guez, Arthur and Sifre, Laurent and van den Driessche, George and Schrittwieser, Julian and Antonoglou, Ioannis and Panneershelvam, Veda and Lanctot, Marc and Dieleman, Sander and Grewe, Dominik and Nham, John and Kalchbrenner, Nal and Sutskever, Ilya and Lillicrap, Timothy and Leach, Madeleine and Kavukcuoglu, Koray and Graepel, Thore and Hassabis, Demis},
   title   = {Mastering the game of {Go} with deep neural networks and tree search},
   journal = {Nature},
   volume  = {529},
@@ -9,7 +20,7 @@
 }
 
 @article{silver2017alphagozero,
-  author  = {Silver, David and Schrittwieser, Julian and Simonyan, Karen and others},
+  author  = {Silver, David and Schrittwieser, Julian and Simonyan, Karen and Antonoglou, Ioannis and Huang, Aja and Guez, Arthur and Hubert, Thomas and Baker, Lucas and Lai, Matthew and Bolton, Adrian and Chen, Yutian and Lillicrap, Timothy and Hui, Fan and Sifre, Laurent and van den Driessche, George and Graepel, Thore and Hassabis, Demis},
   title   = {Mastering the game of {Go} without human knowledge},
   journal = {Nature},
   volume  = {550},
@@ -19,16 +30,19 @@
 }
 
 @article{silver2017alphazero,
-  author  = {Silver, David and Hubert, Thomas and Schrittwieser, Julian and others},
-  title   = {Mastering chess and shogi by self-play with a general reinforcement learning algorithm},
-  journal = {arXiv preprint arXiv:1712.01815},
-  year    = {2017}
+  author  = {Silver, David and Hubert, Thomas and Schrittwieser, Julian and Antonoglou, Ioannis and Lai, Matthew and Guez, Arthur and Lanctot, Marc and Sifre, Laurent and Kumaran, Dharshan and Graepel, Thore and Lillicrap, Timothy and Simonyan, Karen and Hassabis, Demis},
+  title   = {A general reinforcement learning algorithm that masters chess, shogi, and {Go} through self-play},
+  journal = {Science},
+  volume  = {362},
+  number  = {6419},
+  pages   = {1140--1144},
+  year    = {2018}
 }
 
 @inproceedings{kocsis2006uct,
   author    = {Kocsis, Levente and Szepesv{\'a}ri, Csaba},
   title     = {Bandit based {Monte-Carlo} planning},
-  booktitle = {European Conference on Machine Learning (ECML)},
+  booktitle = {Proc. Eur. Conf. Mach. Learn. (ECML)},
   pages     = {282--293},
   year      = {2006}
 }
@@ -53,10 +67,26 @@
   year    = {1975}
 }
 
+@inproceedings{chaslot2008parallel,
+  author    = {Chaslot, Guillaume M. J.-B. and Winands, Mark H. M. and van den Herik, H. Jaap},
+  title     = {Parallel {Monte-Carlo} tree search},
+  booktitle = {Proc. Int. Conf. Comput. Games (CG)},
+  pages     = {60--71},
+  year      = {2008}
+}
+
+@inproceedings{winands2008mctssolver,
+  author    = {Winands, Mark H. M. and Bj{\"o}rnsson, Yngvi and Saito, Jahn-Takeshi},
+  title     = {{Monte-Carlo} tree search solver},
+  booktitle = {Proc. Int. Conf. Comput. Games (CG)},
+  pages     = {25--36},
+  year      = {2008}
+}
+
 @inproceedings{ronneberger2015unet,
   author    = {Ronneberger, Olaf and Fischer, Philipp and Brox, Thomas},
   title     = {{U-Net}: Convolutional networks for biomedical image segmentation},
-  booktitle = {Medical Image Computing and Computer-Assisted Intervention (MICCAI)},
+  booktitle = {Proc. Int. Conf. Med. Image Comput. Comput.-Assist. Interv. (MICCAI)},
   pages     = {234--241},
   year      = {2015}
 }
@@ -64,7 +94,7 @@
 @inproceedings{he2016resnet,
   author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
   title     = {Deep residual learning for image recognition},
-  booktitle = {IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  booktitle = {Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)},
   pages     = {770--778},
   year      = {2016}
 }
@@ -72,7 +102,7 @@
 @inproceedings{wu2018groupnorm,
   author    = {Wu, Yuxin and He, Kaiming},
   title     = {Group normalization},
-  booktitle = {European Conference on Computer Vision (ECCV)},
+  booktitle = {Proc. Eur. Conf. Comput. Vis. (ECCV)},
   pages     = {3--19},
   year      = {2018}
 }
@@ -80,45 +110,39 @@
 @inproceedings{loshchilov2019adamw,
   author    = {Loshchilov, Ilya and Hutter, Frank},
   title     = {Decoupled weight decay regularization},
-  booktitle = {International Conference on Learning Representations (ICLR)},
+  booktitle = {Proc. Int. Conf. Learn. Represent. (ICLR)},
   year      = {2019}
 }
 
-@misc{waczynski2021utttai,
-  author       = {Waczy{\'n}ski, Arno},
+@misc{nowaczynski2021utttai,
+  author       = {Nowaczy{\'n}ski, Arkadiusz},
   title        = {{uttt.ai}: {AlphaZero}-like {AI} solution for playing {Ultimate Tic-Tac-Toe} in the browser},
   howpublished = {\url{https://github.com/arnowaczynski/utttai}},
-  note         = {Vendored revision \texttt{622dae66}; stage-2 ONNX model from \url{https://uttt.ai}},
+  note         = {Revision \texttt{622dae66}},
   year         = {2021}
 }
 
-@article{lanctot2019openspiel,
-  author  = {Lanctot, Marc and Lockhart, Edward and Lespiau, Jean-Baptiste and others},
-  title   = {{OpenSpiel}: A framework for reinforcement learning in games},
-  journal = {arXiv preprint arXiv:1908.09453},
-  year    = {2019}
+@misc{lanctot2019openspiel,
+  author = {Lanctot, Marc and Lockhart, Edward and Lespiau, Jean-Baptiste and Zambaldi, Vinicius and Upadhyay, Satyaki and P{\'e}rolat, Julien and Srinivasan, Sriram and Timbers, Finbarr and Tuyls, Karl and Omidshafiei, Shayegan and Hennes, Daniel and Morrill, Dustin and Muller, Paul and Ewalds, Timo and Faulkner, Ryan and Kram{\'a}r, J{\'a}nos and De Vylder, Bart and Saeta, Brennan and Bradbury, James and Ding, David and Borgeaud, Sebastian and Lai, Matthew and Schrittwieser, Julian and Anthony, Thomas and Hughes, Edward and Danihelka, Ivo and Ryan-Davis, Jonah},
+  title  = {{OpenSpiel}: A framework for reinforcement learning in games},
+  year   = {2019},
+  note   = {arXiv:1908.09453}
 }
 
-@article{bertholon2020uttt,
-  author  = {Bertholon, Guillaume and G{\'e}raud-Stewart, R{\'e}mi and Kugelmann, Axel and Lenoir, Th{\'e}o and Naccache, David},
-  title   = {At most 43 moves, at least 29: Optimal strategies and bounds for {Ultimate Tic-Tac-Toe}},
-  journal = {arXiv preprint arXiv:2006.02353},
-  year    = {2020}
+@misc{bertholon2020uttt,
+  author = {Bertholon, Guillaume and G{\'e}raud-Stewart, R{\'e}mi and Kugelmann, Axel and Lenoir, Th{\'e}o and Naccache, David},
+  title  = {At most 43 moves, at least 29: Optimal strategies and bounds for {Ultimate Tic-Tac-Toe}},
+  year   = {2020},
+  note   = {arXiv:2006.02353}
 }
 
 @inproceedings{schrittwieser2021reanalyse,
   author    = {Schrittwieser, Julian and Hubert, Thomas and Mandhane, Amol and Barekatain, Mohammadamin and Antonoglou, Ioannis and Silver, David},
   title     = {Online and offline reinforcement learning by planning with a learned model},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  booktitle = {Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)},
+  volume    = {34},
+  pages     = {27580--27591},
   year      = {2021}
-}
-
-@misc{coulom2008bayeselo,
-  author       = {Coulom, R{\'e}mi},
-  title        = {Whole-history rating: A {Bayesian} rating system for players of time-varying strength},
-  howpublished = {Computers and Games (CG 2008), LNCS 5131},
-  pages        = {113--124},
-  year         = {2008}
 }
 
 @article{efron1979bootstrap,
@@ -129,4 +153,30 @@
   number  = {1},
   pages   = {1--26},
   year    = {1979}
+}
+
+@article{hunter2004mm,
+  author  = {Hunter, David R.},
+  title   = {{MM} algorithms for generalized {Bradley--Terry} models},
+  journal = {The Annals of Statistics},
+  volume  = {32},
+  number  = {1},
+  pages   = {384--406},
+  year    = {2004}
+}
+
+@inproceedings{tian2019elf,
+  author    = {Tian, Yuandong and Ma, Jerry and Gong, Qucheng and Sengupta, Shubho and Chen, Zhuoyuan and Pinkerton, James and Zitnick, C. Lawrence},
+  title     = {{ELF OpenGo}: An analysis and open reimplementation of {AlphaZero}},
+  booktitle = {Proc. Int. Conf. Mach. Learn. (ICML)},
+  pages     = {6244--6253},
+  year      = {2019}
+}
+
+@inproceedings{zhao2022pczero,
+  author    = {Zhao, Dengwei and Tu, Shikui and Xu, Lei},
+  title     = {Efficient learning for {AlphaZero} via path consistency},
+  booktitle = {Proc. Int. Conf. Mach. Learn. (ICML)},
+  pages     = {26971--26981},
+  year      = {2022}
 }

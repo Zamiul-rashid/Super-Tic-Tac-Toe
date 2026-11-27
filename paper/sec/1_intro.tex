@@ -1,0 +1,49 @@
+\section{Introduction}
+\label{sec:intro}
+
+Ultimate Tic-Tac-Toe is played on nine local boards that together form one macro board.
+Each move marks a cell and also selects the local board in which the opponent must answer.
+A move that is strong inside its local board can therefore hand the opponent a winning reply elsewhere.
+The game has only 81 cells.
+Even so, this coupling makes shallow search and simple heuristics unreliable.
+
+AlphaZero learns such games without human examples \cite{silver2017alphazero}.
+A network proposes moves and values, a tree search improves on them, and the network is trained on the search results.
+The original systems ran on large accelerator clusters, and an open reimplementation documents a heavy engineering effort \cite{tian2019elf}.
+Smaller projects exist for many games, including a public agent for Ultimate Tic-Tac-Toe \cite{nowaczynski2021utttai}.
+
+A small run raises two practical questions.
+The first is the complete recipe with its cost, from random weights to the final checkpoint.
+The second is the uncertainty of the measured strength, because a short match against a few engines gives a wide interval.
+Without that interval, a reader cannot tell a real gain from match noise.
+
+We address both questions with \sys, an agent for Ultimate Tic-Tac-Toe that trains on one workstation.
+Fig.~\ref{fig:overview} gives an overview of its network and its training loop.
+Its training opponents include the released network of the \utttai agent, so \sys does not learn from self play alone.
+The paper makes four contributions.
+\begin{itemize}
+\item \textbf{Agent:} A complete agent that is trained from random weights in \TrainHoursRound{} hours of online training on one GPU.
+\item \textbf{Network:} \net, a network with \NetParams{} parameters that reasons over cells and over local boards.
+\item \textbf{Training Recipe:} A fixed mix of opponents and a loss review step that searches lost games a second time.
+\item \textbf{Evaluation Protocol:} Matches on paired openings with intervals over opening pairs.
+Each match receives a verdict of ahead, behind or undetermined, and one evaluation is run twice.
+\end{itemize}
+
+The experiments answer four research questions, defined in Section~\ref{sec:setup}.
+They cover the strength of the final checkpoint, its growth during training, a comparison with an earlier lineage and the search budget.
+The final checkpoint scores at least \FixedMinScore\,\% against each of five baselines that use no network.
+It is narrowly ahead of the last checkpoint of our earlier lineage, which was trained in at least \LegacySegments{} segments.
+The match against the \utttai agent ends at \VsUtttaiScore\,\% and is undetermined.
+A repeat of one evaluation changed two of ten paired results, which limits how fine a ranking the matches support.
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{figs/fig_overview.pdf}{\includegraphics[width=\textwidth]{fig_overview}}{\phfig{6cm}{figs/fig\_overview.pdf from figs/make\_overview\_fig.py}}
+\caption{\textbf{Overview of \sys:} (a) The network \net reads a position as eight planes.
+It computes features for the cells, pools them to the nine local boards and returns to the cells.
+The framed mark in the example position is the last move, and the shaded local board is the one it selects for the reply.
+(b) The training loop.
+Workers play games against the opponent population with a search that queries one copy of \net.
+Loss review searches lost games again, and snapshots of the weights return as opponents.}
+\label{fig:overview}
+\end{figure*}

@@ -1,3 +1,4 @@
+# LaTeX build products. The build runs in a scratch directory, these lines catch a manual run.
 *.aux
 *.log
 *.out
@@ -6,4 +7,6 @@
 *.toc
 build.log
 missfont.log
+# Preview renders and Python caches are never committed.
 preview/
+__pycache__/

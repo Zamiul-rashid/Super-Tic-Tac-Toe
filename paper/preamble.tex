@@ -1,0 +1,51 @@
+% preamble.tex: extras for main.tex on top of the unmodified IEEEtran conference class.
+% Margins, fonts, line spacing and column geometry are never changed here. Captions keep the IEEEtran
+% format, so the caption package is not loaded (deviation 1 in 00_PAPER_NOTES.md).
+
+% ---------------------------------------------------------------- packages (extras only)
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage[protrusion=false]{microtype}
+\usepackage{xspace}
+\usepackage{url}
+
+\graphicspath{{figs/}{generated/}}
+
+% ---------------------------------------------------------------- float spacing (allowed, uniform)
+\setlength{\textfloatsep}{9pt plus 2pt minus 3pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 3pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{0.95}
+
+% ---------------------------------------------------------------- honesty machinery
+% Red means draft, never wrong. A submitted PDF holds no TBD string.
+\newcommand{\tbd}[1]{\textcolor{red}{\textbf{[TBD:} #1\textbf{]}}}
+\newcommand{\citetbd}[1]{\tbd{cite #1}}
+\newcommand{\tabletbd}[2][2em]{\begin{tabular}{@{}c@{}}\toprule \parbox[c][#1][c]{0.95\linewidth}{\centering\tbd{#2}} \\ \bottomrule\end{tabular}}
+\newcommand{\phfig}[2]{\fbox{\parbox[c][#1][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\tbd{FIGURE #2}}}}
+
+% ---------------------------------------------------------------- generated numbers, then their fallbacks
+% Order matters. The generated files use \newcommand and load first. The fallbacks use \providecommand
+% and only define what is missing, so a value that the generator stops writing prints a red TBD.
+\IfFileExists{generated/config_macros.tex}{\input{generated/config_macros.tex}}{}
+\IfFileExists{generated/macros.tex}{\input{generated/macros.tex}}{}
+\IfFileExists{macro_fallbacks.tex}{\input{macro_fallbacks.tex}}{}
+
+% ---------------------------------------------------------------- notation (one macro per defined name)
+% Value macros carry no \xspace, write \TrainIters{} iterations. The name macros below need no braces.
+\newcommand{\sys}{SuperZero\xspace}     % the agent as a whole
+\newcommand{\net}{MMNet\xspace}         % its network
+\newcommand{\utttai}{uttt.ai\xspace}    % the external open source project, always followed by the word agent
+\newcommand{\Acts}{\ensuremath{\mathcal{A}}}   % set of legal actions
+% One sentence for the mark that every table with the legacy checkpoint uses.
+\newcommand{\LegacyNote}{$\ddagger$ marks the legacy checkpoint. Its training differs from the
+  fresh run in several settings at once (Table~\ref{tab:setup}).}
+\newcommand{\tablenote}[1]{\par\vspace{3pt}\parbox{\linewidth}{\footnotesize #1}}
