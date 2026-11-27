@@ -1,0 +1,9 @@
+entrant,iteration,elo,ci95
+SuperZero,1000,2185.75,68.58
+SuperZero,2000,2250.74,67.93
+SuperZero,3000,2305.79,68.03
+SuperZero,4000,2329.26,68.26
+SuperZero,5000,2321.44,68.17
+SuperZero,6000,2489.04,73.49
+uttt.ai agent,,2384.64,69.31
+Legacy checkpoint,,2381.96,69.24
